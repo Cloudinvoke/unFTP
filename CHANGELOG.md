@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+## 2026-12-08 unftp v0.18.0
+
+- [#261](https://github.com/Cloudinvoke/unFTP/pull/261) Configure active and passive FTP with `--active-passive-mode` or `UNFTP_ACTIVE_PASSIVE_MODE`. The default is `passive-only`.
+- [#261](https://github.com/Cloudinvoke/unFTP/pull/261) Test FTP and FTPS with curl, lftp, Python ftplib, and GNU wget in CI.
 - Upgrade unftp-sbe-opendal to 0.5.0 and Apache OpenDAL to 0.60.0 for Azure Blob storage.
 - Upgrade to libunftp 0.26.0 and require FTPS data connections to reuse the control connection's TLS session by default. Clients without session reuse will receive `522`; set `--ftps-session-reuse optional` or `UNFTP_FTPS_SESSION_REUSE=optional` to allow them ([#259](https://github.com/Cloudinvoke/unFTP/issues/259)).
+- Base the Alpine image on Alpine 3.25.
 
 ## 2026-11-19 unftp v0.17.0
 
