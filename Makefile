@@ -1,4 +1,4 @@
-RUST_VERSION=1.99.1
+RUST_VERSION=1.100.1
 DOCKER_TAG=$(shell git describe --tags --match 'v[0-9]*')
 DOCKER_TEMPLATES:=$(wildcard *.Dockerfile.template)
 DOCKER_FILES=$(DOCKER_TEMPLATES:%.template=%)
