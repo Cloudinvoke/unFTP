@@ -25,3 +25,9 @@ cargo test --all-features
 cargo clippy --all-features
 cargo rustfmt
 ```
+
+### FTP and FTPS interoperability
+
+Run `make test-e2e` to test the compiled server with curl, lftp, GNU wget, and
+Python's `ftplib`. The tests also need OpenSSL to generate temporary certificates.
+See [the test guide](tests/e2e/README.md) for prerequisites and individual cases.
