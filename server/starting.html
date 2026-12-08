@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1793461730"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1793461730"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1793461730" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1793461730"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1793461730";
+        var DOCTAVE_TIMESTAMP = "1796743454";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -166,6 +166,10 @@ Choose the appropriate authentication type for your use case—do not use anonym
 <li>the FTP control channel bound to <code>0.0.0.0:2121</code> and the data channel range set to <code>0.0.0.0</code> ports <code>49152</code>..<code>65535</code></li>
 <li>authentication being anonymous i.e. clients can specify any username and password</li>
 </ul>
+<p>The FTP <code>HELP</code> command replies with <code>Welcome to unFTP, for help go to https://unftp.rs</code> by default.
+Set a single-line reply with <code>--help-text "Contact support for help"</code> or <code>UNFTP_HELP_TEXT</code>.
+For a reply with multiple lines, put one line per reply line in a UTF-8 file and pass
+<code>--help-text-file /path/to/help.txt</code> or set <code>UNFTP_HELP_TEXT_FILE</code>. The two settings are mutually exclusive.</p>
 <p>Now serving data from your computer's temporary directory is not very useful so lets point it to a different directory
 by using the <code>--root-dir</code> argument. In addition, lets limit the data port range a bit:</p>
 <pre><code class="language-sh">unftp \
@@ -174,6 +178,11 @@ by using the <code>--root-dir</code> argument. In addition, lets limit the data 
   --bind-address=0.0.0.0:2121 \
   --passive-ports=50000-51000
 </code></pre>
+<p>By default, clients use passive mode, where the client opens each data connection
+to the server. Set <code>--active-passive-mode=active-and-passive</code> to also let clients
+request active mode, where the server opens the data connection to the client.
+Use <code>active-only</code> to require active mode. The environment variable is
+<code>UNFTP_ACTIVE_PASSIVE_MODE</code>, and its default is <code>passive-only</code>.</p>
 <p>Now that we've covered starting unFTP, you may want to configure <a href="/server/jsonconfig">authentication</a>, <a href="/server/logging">logging</a>, or <a href="/server/cloud-storage">cloud storage</a>.</p>
 
             </div>
@@ -201,11 +210,11 @@ by using the <code>--root-dir</code> argument. In addition, lets limit the data 
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1793461730"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1793461730"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1793461730"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1793461730"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1793461730"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
 
     
 </body>
