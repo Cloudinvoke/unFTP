@@ -61,6 +61,10 @@ docker-list: # List the available docker images
 image-tag: # Prints the tag that will be used for docker images
 	@echo $(DOCKER_TAG)
 
+.PHONY: test-e2e
+test-e2e: # Run FTP and FTPS interoperability tests with real clients
+	cargo test --locked --test e2e --no-default-features --features auth_jsonfile -- --ignored --nocapture
+
 .PHONY: pr-prep
 pr-prep: # Runs checks to ensure you're ready for a pull request
 	cargo fmt --all -- --check

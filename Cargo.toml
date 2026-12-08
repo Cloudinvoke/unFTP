@@ -113,6 +113,9 @@ pam_auth = ["auth_pam"]
 rest_auth = ["auth_rest"]
 jsonfile_auth = ["auth_jsonfile"]
 
+[dev-dependencies]
+tempfile = "3"
+
 [build-dependencies]
 built = { version = "0.8.1", features = [
   "cargo-lock",

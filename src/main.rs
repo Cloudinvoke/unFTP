@@ -17,6 +17,7 @@ use crate::{
     infra::{userdetail_default::DefaultUserProvider, userdetail_http::HTTPUserDetailProvider},
     notify::FTPListener,
 };
+#[cfg(feature = "auth_rest")]
 use ::http::Method;
 use args::AuthType;
 use base64::{engine, Engine};

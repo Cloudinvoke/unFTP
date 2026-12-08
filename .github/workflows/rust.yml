@@ -123,6 +123,34 @@ jobs:
       - name: Build Docs
         run: cargo doc --all-features --workspace --no-deps
 
+  e2e:
+    name: Test FTP and FTPS with real clients
+    if: ${{ github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v3
+        with:
+          persist-credentials: false
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          override: true
+          default: true
+      - name: Install FTP clients and OpenSSL
+        run: sudo apt-get update && sudo apt-get install -y curl lftp wget python3 openssl
+      - name: Print client versions
+        run: |
+          curl --version
+          lftp --version
+          wget --version
+          python3 --version
+          openssl version
+      - name: Run interoperability tests
+        run: make test-e2e
+
   test-hack-each-feature:
     name: Test Each Feature
     runs-on: ubuntu-latest
