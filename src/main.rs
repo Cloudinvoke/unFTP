@@ -566,6 +566,12 @@ where
         hostname: hostname.clone(),
     });
 
+    let active_passive_mode = match args::str_arg(arg_matches, args::ACTIVE_PASSIVE_MODE) {
+        Some("active-only") => options::ActivePassiveMode::ActiveOnly,
+        Some("active-and-passive") => options::ActivePassiveMode::ActiveAndPassive,
+        _ => options::ActivePassiveMode::PassiveOnly,
+    };
+
     let help_text: Vec<String> =
         if let Some(path) = args::str_arg(arg_matches, args::HELP_TEXT_FILE) {
             fs::read_to_string(path)
@@ -585,6 +591,7 @@ where
             .greeting("Welcome to unFTP")
             .help_text(help_text)
             .passive_ports(start_port..=end_port)
+            .active_passive_mode(active_passive_mode)
             .idle_session_timeout(idle_timeout)
             .logger(root_log.new(o!("lib" => "libunftp")))
             .passive_host(passive_host)

@@ -18,6 +18,7 @@ pub const AUTH_REST_SELECTOR: &str = "auth-rest-selector";
 #[cfg(feature = "auth_rest")]
 pub const AUTH_REST_URL: &str = "auth-rest-url";
 pub const AUTH_TYPE: &str = "auth-type";
+pub const ACTIVE_PASSIVE_MODE: &str = "active-passive-mode";
 pub const BIND_ADDRESS: &str = "bind-address";
 pub const ENABLE_SITEMD5: &str = "enable-sitemd5";
 pub const FAILED_LOGINS_POLICY: &str = "failed-logins-policy";
@@ -378,6 +379,15 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
                           as part of the app name during logging.")
                 .env("UNFTP_INSTANCE_NAME")
                 .default_value("unFTP"),
+        )
+        .arg(
+            Arg::new(ACTIVE_PASSIVE_MODE)
+                .long("active-passive-mode")
+                .value_name("MODE")
+                .help("Select which FTP data connection modes clients can use")
+                .value_parser(["passive-only", "active-only", "active-and-passive"])
+                .env("UNFTP_ACTIVE_PASSIVE_MODE")
+                .default_value("passive-only")
         )
         .arg(
             Arg::new(PASSIVE_PORTS)

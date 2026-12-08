@@ -44,4 +44,10 @@ unftp \
   --passive-ports=50000-51000
 ```
 
+By default, clients use passive mode, where the client opens each data connection
+to the server. Set `--active-passive-mode=active-and-passive` to also let clients
+request active mode, where the server opens the data connection to the client.
+Use `active-only` to require active mode. The environment variable is
+`UNFTP_ACTIVE_PASSIVE_MODE`, and its default is `passive-only`.
+
 Now that we've covered starting unFTP, you may want to configure [authentication](/server/jsonconfig), [logging](/server/logging), or [cloud storage](/server/cloud-storage).
