@@ -28,6 +28,20 @@ The run unFTP, pointing it to the certificate and key. You can use the `--ftps-r
 
 ```
 
+## TLS session reuse on data connections
+
+FTPS data connections must resume the control connection's TLS session by default. This protects transfers from a different client connecting to the data port. Clients that do not support TLS session reuse will receive a `522` response when they try to list directories or transfer files. This is a breaking change for those clients.
+
+If you need to support a legacy client, allow data connections without session reuse:
+
+```sh
+unftp --ftps-certs-file=/home/unftp/unftp.crt \
+  --ftps-key-file=/home/unftp/unftp.key \
+  --ftps-session-reuse=optional
+```
+
+Set `UNFTP_FTPS_SESSION_REUSE=optional` for the same behavior in an environment-based deployment. The default is `required` for both the flag and environment variable.
+
 ## Setting up Mutual TLS
 
 Create Server Root Key and Certificate:

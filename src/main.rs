@@ -32,7 +32,8 @@ use libunftp::{
     notification::{DataListener, PresenceListener},
     options,
     options::{
-        FailedLoginsBlock, FailedLoginsPolicy, FtpsClientAuth, FtpsRequired, SiteMd5, TlsFlags,
+        FailedLoginsBlock, FailedLoginsPolicy, FtpsClientAuth, FtpsRequired, FtpsSessionReuse,
+        SiteMd5, TlsFlags,
     },
     ServerBuilder,
 };
@@ -711,11 +712,15 @@ where
 
             info!(log, "FTPS requirement for clients on control channel: {}", ftps_required_control; "mode" => format!("{:?}", ftps_required_control));
             info!(log, "FTPS requirement for clients on data channel: {}", ftps_required_data; "mode" => format!("{:?}", ftps_required_data));
+            let session_reuse = match args::str_arg(arg_matches, args::FTPS_SESSION_REUSE) {
+                Some("optional") => FtpsSessionReuse::Optional,
+                _ => FtpsSessionReuse::Required,
+            };
+            info!(log, "FTPS data connection TLS session reuse: {}", session_reuse; "mode" => format!("{:?}", session_reuse));
             server
                 .ftps_required(ftps_required_control, ftps_required_data)
-                .ftps_tls_flags(
-                    TlsFlags::V1_2 | TlsFlags::RESUMPTION_SESS_ID | TlsFlags::RESUMPTION_TICKETS,
-                )
+                .ftps_session_reuse(session_reuse)
+                .ftps_tls_flags(TlsFlags::V1_2 | TlsFlags::RESUMPTION_SESS_ID)
         }
         (Some(_), None) | (None, Some(_)) => {
             warn!(

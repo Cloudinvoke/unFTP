@@ -28,6 +28,7 @@ pub const FTPS_CLIENT_AUTH: &str = "ftps-client-auth";
 pub const FTPS_KEY_FILE: &str = "ftps-key-file";
 pub const FTPS_REQUIRED_ON_CONTROL_CHANNEL: &str = "ftps-required-on-control-channel";
 pub const FTPS_REQUIRED_ON_DATA_CHANNEL: &str = "ftps-required-on-data-channel";
+pub const FTPS_SESSION_REUSE: &str = "ftps-session-reuse";
 pub const FTPS_TRUST_STORE: &str = "ftps-trust-store";
 pub const HELP_TEXT: &str = "help-text";
 pub const HELP_TEXT_FILE: &str = "help-text-file";
@@ -321,6 +322,15 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
                           anonymous logins i.e. it applies to accounts only")
                 .env("UNFTP_FTPS_REQUIRED_ON_DATA_CHANNEL")
                 .default_value("none")
+        )
+        .arg(
+            Arg::new(FTPS_SESSION_REUSE)
+                .long("ftps-session-reuse")
+                .value_name("POLICY")
+                .help("Require FTPS data connections to reuse the control channel TLS session, or allow clients without session reuse")
+                .value_parser(["required", "optional"])
+                .env("UNFTP_FTPS_SESSION_REUSE")
+                .default_value("required")
         )
         .arg(
             Arg::new(FTPS_TRUST_STORE)

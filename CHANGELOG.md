@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Upgrade unftp-sbe-opendal to 0.5.0 and Apache OpenDAL to 0.60.0 for Azure Blob storage.
+- Upgrade to libunftp 0.26.0 and require FTPS data connections to reuse the control connection's TLS session by default. Clients without session reuse will receive `522`; set `--ftps-session-reuse optional` or `UNFTP_FTPS_SESSION_REUSE=optional` to allow them ([#259](https://github.com/Cloudinvoke/unFTP/issues/259)).
+
 ## 2026-11-19 unftp v0.17.0
 
 - [#258](https://github.com/Cloudinvoke/unFTP/pull/258) Use a version-free FTP `HELP` reply by default and allow configuring it on the command line or from a file
