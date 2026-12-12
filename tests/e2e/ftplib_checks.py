@@ -84,8 +84,24 @@ def policy(mode):
             ftp.quit()
 
 
+def http_user_details():
+    with connect(False) as ftp:
+        assert ftp.login("alice+qa", "password").startswith("230 ")
+        data = bytearray()
+        assert ftp.retrbinary("RETR payload", data.extend).startswith("226 ")
+        assert data == b"alice's payload", data
+        reject(550, ftp.mkd, "denied")
+        ftp.quit()
+
+    for user in ("disabled", "missing"):
+        with connect(False) as ftp:
+            reject(530, ftp.login, user, "password")
+
+
 if sys.argv[2] == "commands":
     commands()
+elif sys.argv[2] == "http-user-details":
+    http_user_details()
 elif sys.argv[2] == "policy":
     policy(sys.argv[3])
 else:

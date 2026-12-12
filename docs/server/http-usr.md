@@ -106,20 +106,6 @@ and then notice the HTTP address in the output:
 Server is running on http://localhost:8080
 ```
 
-You then run unFTP with the `--usr-http-url` command line argument:
-
-```shell
-unftp \
-    --root-dir=. \
-    --auth-type=json \
-    --auth-json-path=credentials.json \
-    --usr-http-url='http://localhost:8080/users/'
-```
-
-Notice that when running unFTP, we still do `--auth-type=json` and `--auth-json-path=credentials.json`. The
-authenticator and user detail provider mechanisms are disjoint. So passwords are specified in `credentials.json` and
-the user details or options like where the user's root path is gets served over HTTP.
-
 Create the credentials file:
 
 ```shell
@@ -149,6 +135,25 @@ mkdir alice
 touch bob/hello-bob.txt
 touch alice/hello-alice.txt
 ```
+
+You then run unFTP with the `--usr-http-url` command line argument:
+
+```shell
+unftp \
+    --root-dir=. \
+    --auth-type=json \
+    --auth-json-path=credentials.json \
+    --usr-http-url='http://localhost:8080/users/'
+```
+
+Notice that when running unFTP, we still do `--auth-type=json` and `--auth-json-path=credentials.json`. The
+authenticator and user detail provider mechanisms are disjoint. So passwords are specified in `credentials.json` and
+the user details or options like where the user's root path is gets served over HTTP.
+
+unFTP appends the percent-encoded username to the configured URL. The endpoint should respond
+with a 2xx status and the JSON array shown above. HTTP 404 means the account is missing, and other
+non-2xx responses fail the lookup. A lookup has five seconds to receive the response and can read
+up to 1 MiB. An account with `"account_enabled": false` is rejected even if the credentials are valid.
 
 Finally, let us run an FTP client
 
