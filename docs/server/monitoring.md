@@ -19,6 +19,15 @@ unftp \
 
 Your will have Prometheus metrics exposed on all IP addresses and port 8080 at endpoint `http://../metrics`. 
 
+The endpoint includes an `unftp_build_info` gauge with a constant value of `1`.
+Its `version` label identifies the unFTP build (including a custom `BUILD_VERSION`,
+if supplied at build time), and `libunftp_version` identifies the bundled libunftp
+version. For example:
+
+```text
+unftp_build_info{libunftp_version="0.27.1",version="v0.18.0"} 1
+```
+
 Doing this will also expose an unFTP service information page at the HTTP root path.
 
 Now that we've covered monitoring, you may want to configure [FTPS/TLS encryption](/server/ftps) or set up [cloud storage backends](/server/cloud-storage).
