@@ -66,8 +66,7 @@ unftp-sbe-gcs = { version = "0.3.2", optional = true }
 unftp-sbe-opendal = { version = "=0.5.0", optional = true }
 unftp-sbe-iso = { version = "0.2.1", optional = true }
 unftp-auth-jsonfile = { version = "0.4.2", optional = true }
-# Local integration until the reusable HTTP user-detail provider is released.
-unftp-auth-rest = { path = "../libunftp/crates/unftp-auth-rest" }
+unftp-auth-rest = "0.3.3"
 rustls = "0.23.49"
 
 [target.'cfg(unix)'.dependencies]
@@ -168,8 +167,3 @@ unlike your normal FTP server in that it provides:
 With unFTP, you can present RFC compliant FTP(S) to the outside world while freeing yourself to use modern APIs and
 techniques on the inside of your perimeter.
 """
-
-[patch.crates-io]
-# Keep the local provider and registry storage/authentication backends on the
-# same unftp-core traits during local integration.
-unftp-core = { path = "../libunftp/crates/unftp-core" }

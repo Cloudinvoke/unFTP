@@ -3951,7 +3951,9 @@ dependencies = [
 
 [[package]]
 name = "unftp-auth-rest"
-version = "0.3.2"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "19a450d0c8e8f82ff53f462f1fa342ff31be7c1f33080f75f5efde88eb5e37cc"
 dependencies = [
  "async-trait",
  "http-body-util",
@@ -3973,6 +3975,8 @@ dependencies = [
 [[package]]
 name = "unftp-core"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13c0cf49adfa8a2c15b1efa2adbdc99daaf2bd70a21791817822955fe5f37539"
 dependencies = [
  "async-trait",
  "derive_more",
