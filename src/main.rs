@@ -12,10 +12,8 @@ mod notify;
 mod storage;
 
 use crate::{
-    app::libunftp_version,
-    args::FtpsClientAuthType,
-    infra::{userdetail_default::DefaultUserProvider, userdetail_http::HTTPUserDetailProvider},
-    notify::FTPListener,
+    app::libunftp_version, args::FtpsClientAuthType,
+    infra::userdetail_default::DefaultUserProvider, notify::FTPListener,
 };
 #[cfg(feature = "auth_rest")]
 use ::http::Method;
@@ -52,7 +50,8 @@ use std::{
 };
 #[cfg(feature = "auth_pam")]
 use unftp_auth_pam as pam;
-use unftp_core::auth::{Authenticator, UserDetailProvider};
+use unftp_auth_rest::RestUserDetailProviderBuilder;
+use unftp_core::auth::{Authenticator, UserDetailError, UserDetailProvider};
 use unftp_core::storage::StorageBackend;
 #[cfg(feature = "sbe_gcs")]
 use unftp_sbe_gcs::options::AuthMethod;
@@ -257,7 +256,23 @@ fn make_user_detail_provider(
                 .map_err(|e| format!("could not load user file '{}': {}", path, e))?;
             Ok(Arc::new(JsonUserProvider::from_json(json.as_str())?))
         }
-        (None, Some(url)) => Ok(Arc::new(HTTPUserDetailProvider::new(url))),
+        (None, Some(url)) => {
+            let provider = RestUserDetailProviderBuilder::new(url)
+                .build(|principal, body| {
+                    // HTTP and file-backed user details share the same schema and policy.
+                    let json = std::str::from_utf8(body).map_err(|error| {
+                        UserDetailError::with_source(
+                            "user-detail response is not valid UTF-8",
+                            error,
+                        )
+                    })?;
+                    JsonUserProvider::from_json(json)
+                        .map_err(UserDetailError::Generic)?
+                        .find_user(principal)
+                })
+                .map_err(|error| error.to_string())?;
+            Ok(Arc::new(provider))
+        }
         (None, None) => Ok(Arc::new(DefaultUserProvider {})),
         _ => Err(format!(
             "please specify either '{}' or '{}' but not both",

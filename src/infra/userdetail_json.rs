@@ -28,13 +28,8 @@ impl JsonUserProvider {
         let v: Vec<UserJsonObj> = serde_json::from_str(json).map_err(|e| format!("{:?}", e))?;
         Ok(JsonUserProvider { users: v })
     }
-}
 
-#[async_trait]
-impl UserDetailProvider for JsonUserProvider {
-    type User = User;
-
-    async fn provide_user_detail(&self, principal: &Principal) -> Result<User, UserDetailError> {
+    pub fn find_user(&self, principal: &Principal) -> Result<User, UserDetailError> {
         self.users
             .iter()
             .find(|u| u.username == principal.username)
@@ -76,5 +71,14 @@ impl UserDetailProvider for JsonUserProvider {
                     root: u.root.map(PathBuf::from),
                 }
             })
+    }
+}
+
+#[async_trait]
+impl UserDetailProvider for JsonUserProvider {
+    type User = User;
+
+    async fn provide_user_detail(&self, principal: &Principal) -> Result<User, UserDetailError> {
+        self.find_user(principal)
     }
 }

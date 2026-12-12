@@ -34,8 +34,12 @@ cargo test --test e2e curl_ftps_and_ccc -- --ignored --nocapture
 | --- | --- |
 | curl | Plain FTP operations and download resume, EPSV/PASV and EPRT/PORT, control-only and protected FTPS, both CCC teardown modes, and mTLS with valid, untrusted, and missing client certificates |
 | lftp | Plain and protected FTP file operations, resumed uploads and downloads, CCC with clear data, and both session reuse policies with protected data after CCC |
-| Python ftplib | Plain and protected FTP commands, TLS upload shutdown, replies after CCC, and JSON authentication under each control and data TLS policy |
+| Python ftplib | Plain and protected FTP commands, TLS upload shutdown, replies after CCC, JSON authentication under each control and data TLS policy, and HTTP user-detail lookup with a separate credential authenticator |
 | GNU wget | Plain and protected downloads and resume, plaintext data over FTPS, and required reuse with TLS 1.2 |
+
+The HTTP user-detail scenario checks that a successful lookup selects the configured storage
+root and enforces its permissions. Valid credentials still get FTP 530 when the detail
+endpoint disables the account or returns HTTP 404.
 
 The suite also checks `/health`, `/ready`, and the FTP session and byte counters
 in `/metrics`. The dedicated Ubuntu CI job prints client versions before

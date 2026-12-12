@@ -260,6 +260,81 @@ fn python_json_auth_and_ftps_policy() {
     }
 }
 
+#[cfg(feature = "auth_jsonfile")]
+#[tokio::test]
+#[ignore = "requires Python 3 and curl; run make test-e2e"]
+async fn python_http_user_details() {
+    use http_body_util::Full;
+    use hyper::{body::Bytes, service::service_fn, Request, Response, StatusCode};
+    use hyper_util::rt::TokioIo;
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/users/", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        while let Ok((socket, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let service = service_fn(|request: Request<_>| async move {
+                    // Matching the encoded path also checks that the original username is
+                    // available for selecting a record in unFTP's existing JSON array.
+                    let (status, body) = match request.uri().path() {
+                        "/users/alice%2Bqa" => (
+                            StatusCode::OK,
+                            r#"[{"username":"alice+qa","root":"alice","vfs_perms":["-mkdir"]}]"#,
+                        ),
+                        "/users/disabled" => (
+                            StatusCode::OK,
+                            r#"[{"username":"disabled","account_enabled":false}]"#,
+                        ),
+                        _ => (StatusCode::NOT_FOUND, "no such user"),
+                    };
+                    let mut response =
+                        Response::new(Full::new(Bytes::from_static(body.as_bytes())));
+                    *response.status_mut() = status;
+                    Ok::<_, std::convert::Infallible>(response)
+                });
+                let _ = hyper::server::conn::http1::Builder::new()
+                    .serve_connection(TokioIo::new(socket), service)
+                    .await;
+            });
+        }
+    });
+
+    // The JSON authenticator accepts all three credentials. Account lookup independently
+    // supplies the storage root and permissions or prevents the session from opening.
+    tokio::task::spawn_blocking(move || {
+        let fixture = Fixture::new();
+        fs::create_dir(fixture.path().join("root/alice")).unwrap();
+        fs::write(
+            fixture.path().join("root/alice/payload"),
+            b"alice's payload",
+        )
+        .unwrap();
+        fs::write(
+            fixture.path().join("users.json"),
+            r#"[
+                {"username":"alice+qa","password":"password"},
+                {"username":"disabled","password":"password"},
+                {"username":"missing","password":"password"}
+            ]"#,
+        )
+        .unwrap();
+        let server = fixture.start(
+            &[
+                "--auth-type",
+                "json",
+                "--auth-json-path",
+                "users.json",
+                "--usr-http-url",
+                &url,
+            ],
+            &[],
+        );
+        server.python("http-user-details", &[]).success();
+    })
+    .await
+    .unwrap();
+}
+
 #[test]
 #[ignore = "requires OpenSSL curl; run make test-e2e"]
 fn curl_mutual_tls() {
