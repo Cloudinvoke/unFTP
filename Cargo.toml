@@ -40,14 +40,14 @@ flate2 = "1.1.11"
 http = "1.6.0"
 hyper = { version = "1.13.1", features = ["server", "http1"] }
 http-body-util = "0.1.5"
-hyper-util = { version = "0.1.21", features = ["full"] }
+hyper-util = { version = "0.1.22", features = ["full"] }
 hyper-rustls = "0.27.10"
 lazy_static = "1.5.1"
-libunftp = "0.26.0"
-unftp-core = "0.1.1"
+libunftp = "0.27.1"
+unftp-core = "0.1.2"
 opendal = { version = "=0.60.0", optional = true }
 prometheus = { version = "0.14.0", features = ["process"] }
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 slog = { version = "2.8.2", features = [
   "max_level_trace",
@@ -58,7 +58,7 @@ slog-term = "2.9.2"
 strum = { version = "0.28.0", features = ["derive"] }
 strum_macros = "0.28.0"
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["full"] }
+tokio = { version = "1.54.2", features = ["full"] }
 unftp-sbe-fs = "0.4.2"
 unftp-sbe-rooter = "0.3.1"
 unftp-sbe-restrict = "0.1.6"
@@ -68,10 +68,10 @@ unftp-sbe-iso = { version = "0.2.1", optional = true }
 unftp-auth-jsonfile = { version = "0.4.2", optional = true }
 unftp-auth-rest = { version = "0.3.2", optional = true }
 url = "2.5.9"
-rustls = "0.23.48"
+rustls = "0.23.49"
 
 [target.'cfg(unix)'.dependencies]
-unftp-auth-pam = { version = "0.3.1", optional = true }
+unftp-auth-pam = { version = "0.4.0", optional = true }
 
 [features]
 default = ["auth_rest", "sbe_gcs", "auth_jsonfile", "sbe_opendal"]
@@ -117,10 +117,10 @@ jsonfile_auth = ["auth_jsonfile"]
 tempfile = "3"
 
 [build-dependencies]
-built = { version = "0.8.1", features = [
+built = { version = "0.9.0", features = [
   "cargo-lock",
   "git2",
-  "chrono",
+  "jiff",
   "semver",
 ] }
 
