@@ -79,6 +79,41 @@ and find unftp in `~/.cargo/bin/unftp`. You may want to add `~/.cargo/bin` to yo
 above
 merely creates the binary there, it won't start it as a service at the moment.
 
+### Compile with extra SITE commands
+
+Additional SITE commands are optional Cargo features and are disabled by default.
+You can enable either command independently or build with both:
+
+| Feature | Command | Extension crate |
+|---------|---------|-----------------|
+| `site_hash` | `SITE HASH` computes file checksums. | [unftp-site-hash](https://crates.io/crates/unftp-site-hash) |
+| `site_mime_type` | `SITE MIME-TYPE` identifies a file's MIME type. | [unftp-site-mime-type](https://crates.io/crates/unftp-site-mime-type) |
+
+From the root of an unFTP source checkout, compile a release binary with both commands:
+
+```sh
+cargo build --release --features site_hash,site_mime_type
+```
+
+The binary is written to `target/release/unftp` (`target/release/unftp.exe` on Windows).
+To enable just one command, pass only its feature name, for example:
+
+```sh
+cargo build --release --features site_hash
+```
+
+These builds retain the default authentication and storage features. The selected
+SITE commands are registered automatically; no additional server configuration is needed.
+After starting the binary and logging in with an FTP client, try:
+
+```text
+SITE HASH /example.txt
+SITE MIME-TYPE /example.txt
+```
+
+Use an existing file path accessible to your FTP user. For command usage, send
+`HELP SITE HASH` or `HELP SITE MIME-TYPE` from your client's FTP command interface.
+
 ## Docker Images
 
 See [the Docker section](/server/docker)
