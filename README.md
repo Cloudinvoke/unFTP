@@ -100,8 +100,8 @@ with `cargo build --features site_hash,site_mime_type`.
 
 | Feature | Description |
 |---------|-------------|
-| `site_hash` | Enables `SITE HASH` for file checksums via `unftp-site-hash`. |
-| `site_mime_type` | Enables `SITE MIME-TYPE` via `unftp-site-mime-type`. |
+| `site_hash` | Enables `SITE HASH` for file checksums via [`unftp-site-hash`](https://crates.io/crates/unftp-site-hash). |
+| `site_mime_type` | Enables `SITE MIME-TYPE` via [`unftp-site-mime-type`](https://crates.io/crates/unftp-site-mime-type). |
 
 ## Getting help and staying informed
 
