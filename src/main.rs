@@ -58,6 +58,10 @@ use unftp_core::storage::StorageBackend;
 use unftp_sbe_gcs::options::AuthMethod;
 use unftp_sbe_restrict::RestrictingVfs;
 use unftp_sbe_rooter::RooterVfs;
+#[cfg(feature = "site_hash")]
+use unftp_site_hash::HashCommandHandler;
+#[cfg(feature = "site_mime_type")]
+use unftp_site_mime_type::MimeTypeCommandHandler;
 
 fn load_user_file(
     path: &str,
@@ -605,6 +609,15 @@ where
                 libunftp::options::Shutdown::new().grace_period(Duration::from_secs(11))
             })
             .metrics();
+
+    #[cfg(feature = "site_hash")]
+    {
+        server = server.site_command("HASH", HashCommandHandler::default());
+    }
+    #[cfg(feature = "site_mime_type")]
+    {
+        server = server.site_command("MIME-TYPE", MimeTypeCommandHandler);
+    }
 
     // Setup proxy protocol mode.
     if let Some(port) = args::str_arg(arg_matches, args::PROXY_EXTERNAL_CONTROL_PORT) {

@@ -93,6 +93,16 @@ The binary called `unftp_x86_64-unknown-linux-gnu` that we provide via the unFTP
 | `auth_pam`      | Enables authentication via PAM using [`unftp-auth-pam`](https://crates.io/crates/unftp-auth-pam).                        |
 | `auth_rest`     | Enables HTTP-based authentication using [`unftp-auth-rest`](https://crates.io/crates/unftp-auth-rest).                   |
 
+### SITE Command Extensions
+
+These features are disabled by default and can be enabled independently, for example
+with `cargo build --features site_hash,site_mime_type`.
+
+| Feature | Description |
+|---------|-------------|
+| `site_hash` | Enables `SITE HASH` for file checksums via `unftp-site-hash`. |
+| `site_mime_type` | Enables `SITE MIME-TYPE` via `unftp-site-mime-type`. |
+
 ## Getting help and staying informed
 
 Support is given on a best effort basis. You are welcome to engage us
