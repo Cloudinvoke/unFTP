@@ -66,14 +66,14 @@ unftp-sbe-gcs = { version = "0.3.2", optional = true }
 unftp-sbe-opendal = { version = "=0.5.0", optional = true }
 unftp-sbe-iso = { version = "0.2.1", optional = true }
 unftp-auth-jsonfile = { version = "0.4.2", optional = true }
-unftp-auth-rest = "0.3.3"
+unftp-auth-rest = { version = "0.3.3", optional = true }
 rustls = "0.23.49"
 
 [target.'cfg(unix)'.dependencies]
 unftp-auth-pam = { version = "0.4.0", optional = true }
 
 [features]
-default = ["auth_rest", "sbe_gcs", "auth_jsonfile", "sbe_opendal"]
+default = ["auth_rest", "usr_rest", "sbe_gcs", "auth_jsonfile", "sbe_opendal"]
 tokio_console = ["dep:console-subscriber", "tokio/tracing"]
 
 ## Storage back-end extentions
@@ -84,15 +84,16 @@ sbe_iso = ["dep:unftp-sbe-iso"]
 
 ## Auth back-end extentions
 auth_pam = ["dep:unftp-auth-pam"]
-# Gate REST credential authentication. HTTP user details can be used with any authenticator.
-auth_rest = []
+auth_rest = ["dep:unftp-auth-rest"]
+# HTTP account lookup can be paired with any authenticator.
+usr_rest = ["dep:unftp-auth-rest"]
 auth_jsonfile = ["dep:unftp-auth-jsonfile"]
 
 # With this we link dynamically to libc and pam. Used to build our target x86_64-unknown-linux-gnu
-gnu = ["auth_pam", "auth_rest", "auth_jsonfile", "sbe_gcs", "sbe_opendal"]
+gnu = ["auth_pam", "auth_rest", "usr_rest", "auth_jsonfile", "sbe_gcs", "sbe_opendal"]
 
 # All features able to link statically. Used to build our target x86_64-unknown-linux-musl
-musl = ["auth_rest", "sbe_gcs", "auth_jsonfile", "sbe_azblob"]
+musl = ["auth_rest", "usr_rest", "sbe_gcs", "auth_jsonfile", "sbe_azblob"]
 
 # Features used in our docker builds
 docker = ["musl"]
@@ -101,6 +102,7 @@ docker = ["musl"]
 all_extentions = [
   "pam_auth",
   "rest_auth",
+  "usr_rest",
   "jsonfile_auth",
   "cloud_storage",
   "opendal",

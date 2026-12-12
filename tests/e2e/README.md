@@ -1,7 +1,7 @@
 # FTP and FTPS interoperability tests
 
 Run `make test-e2e` from the repository root. The suite builds the unFTP binary
-with the JSON-file authenticator and launches it on loopback with a temporary
+with the JSON-file authenticator and HTTP user-detail lookup, then launches it on loopback with a temporary
 filesystem root. It generates short-lived test certificates and starts each
 server with fresh state. Ordinary `cargo test` compiles the suite and leaves
 the cases ignored.

@@ -63,7 +63,7 @@ image-tag: # Prints the tag that will be used for docker images
 
 .PHONY: test-e2e
 test-e2e: # Run FTP and FTPS interoperability tests with real clients
-	cargo test --locked --test e2e --no-default-features --features auth_jsonfile -- --ignored --nocapture
+	cargo test --locked --test e2e --no-default-features --features auth_jsonfile,usr_rest -- --ignored --nocapture
 
 .PHONY: pr-prep
 pr-prep: # Runs checks to ensure you're ready for a pull request
