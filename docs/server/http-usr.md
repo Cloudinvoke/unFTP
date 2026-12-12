@@ -136,6 +136,10 @@ touch bob/hello-bob.txt
 touch alice/hello-alice.txt
 ```
 
+HTTP user-detail lookup is enabled in default builds. When building with
+`--no-default-features`, add `--features usr_rest` alongside the features for your
+authenticator and storage backend.
+
 You then run unFTP with the `--usr-http-url` command line argument:
 
 ```shell

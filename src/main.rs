@@ -50,8 +50,11 @@ use std::{
 };
 #[cfg(feature = "auth_pam")]
 use unftp_auth_pam as pam;
+#[cfg(feature = "usr_rest")]
 use unftp_auth_rest::RestUserDetailProviderBuilder;
-use unftp_core::auth::{Authenticator, UserDetailError, UserDetailProvider};
+#[cfg(feature = "usr_rest")]
+use unftp_core::auth::UserDetailError;
+use unftp_core::auth::{Authenticator, UserDetailProvider};
 use unftp_core::storage::StorageBackend;
 #[cfg(feature = "sbe_gcs")]
 use unftp_sbe_gcs::options::AuthMethod;
@@ -256,6 +259,7 @@ fn make_user_detail_provider(
                 .map_err(|e| format!("could not load user file '{}': {}", path, e))?;
             Ok(Arc::new(JsonUserProvider::from_json(json.as_str())?))
         }
+        #[cfg(feature = "usr_rest")]
         (None, Some(url)) => {
             let provider = RestUserDetailProviderBuilder::new(url)
                 .build(|principal, body| {
@@ -274,11 +278,32 @@ fn make_user_detail_provider(
             Ok(Arc::new(provider))
         }
         (None, None) => Ok(Arc::new(DefaultUserProvider {})),
-        _ => Err(format!(
+        // Reject an HTTP account configuration explicitly so a minimal build cannot
+        // silently fall back to default account permissions.
+        #[cfg(not(feature = "usr_rest"))]
+        (_, Some(_)) => Err("HTTP user details require a build with the usr_rest feature".into()),
+        #[cfg(feature = "usr_rest")]
+        (Some(_), Some(_)) => Err(format!(
             "please specify either '{}' or '{}' but not both",
             args::USR_JSON_PATH,
             args::USR_HTTP_URL
         )),
+    }
+}
+
+#[cfg(all(test, not(feature = "usr_rest")))]
+mod tests {
+    #[test]
+    fn rejects_http_user_details_when_feature_is_disabled() {
+        let args = super::args::clap_app(".")
+            .try_get_matches_from([
+                "unftp",
+                "--auth-type=anonymous",
+                "--usr-http-url=http://localhost/users/",
+            ])
+            .unwrap();
+        let error = super::make_user_detail_provider(&args).unwrap_err();
+        assert!(error.contains("usr_rest"), "{error}");
     }
 }
 

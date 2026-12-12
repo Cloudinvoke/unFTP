@@ -464,7 +464,8 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
                 .long("usr-http-url")
                 .value_name("URL")
                 .help("The URL to fetch user details from via a GET request. The username will be appended to this path.")
-                .env("UNFTP_USR_HTTP_URL"),
+                .env("UNFTP_USR_HTTP_URL")
+                .hide(!cfg!(feature = "usr_rest")),
         )
         .arg(
             Arg::new(PUBSUB_BASE_URL)

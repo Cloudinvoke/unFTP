@@ -260,7 +260,7 @@ fn python_json_auth_and_ftps_policy() {
     }
 }
 
-#[cfg(feature = "auth_jsonfile")]
+#[cfg(all(feature = "auth_jsonfile", feature = "usr_rest"))]
 #[tokio::test]
 #[ignore = "requires Python 3 and curl; run make test-e2e"]
 async fn python_http_user_details() {
