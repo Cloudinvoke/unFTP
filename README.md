@@ -4,6 +4,8 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/cloudinvoke/unftp.svg?maxAge=2592000?style=plastic)](https://hub.docker.com/r/cloudinvoke/unftp/)
 [![Follow on Telegram](https://img.shields.io/badge/follow%20on-Telegram-brightgreen.svg)](https://t.me/unftp)
 [![Ko-fi](https://img.shields.io/badge/donate-ko--fi-red)](https://ko-fi.com/hannesdejager)
+[![Downloads](https://img.shields.io/crates/d/unftp.svg?logo=rust)](https://crates.io/crates/unftp)
+[![GitHub Stars](https://img.shields.io/github/stars/Cloudinvoke/unFTP?style=flat)](https://github.com/Cloudinvoke/unFTP/stargazers)
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/unftp.svg?exclude_unsupported=1)](https://repology.org/project/unftp/versions)
 
