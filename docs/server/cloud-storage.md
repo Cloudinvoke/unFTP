@@ -79,5 +79,5 @@ unftp \
   --sbe-opendal-azblob-sas-token="?sv=2021-06-08&ss=bfqt&srt=sco&sp=rwdlacupx&se=..."
 ```
 
-Now that we've covered cloud storage backends, you may want to configure [authentication](/server/jsonconfig) or set up [logging](/server/logging) for your cloud deployment.
+Now that we've covered cloud storage backends, you may want to configure [Authentication and account settings](/server/jsonconfig) or set up [logging](/server/logging) for your cloud deployment.
 

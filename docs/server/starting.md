@@ -50,4 +50,4 @@ request active mode, where the server opens the data connection to the client.
 Use `active-only` to require active mode. The environment variable is
 `UNFTP_ACTIVE_PASSIVE_MODE`, and its default is `passive-only`.
 
-Now that we've covered starting unFTP, you may want to configure [authentication](/server/jsonconfig), [logging](/server/logging), or [cloud storage](/server/cloud-storage).
+Now that we've covered starting unFTP, you may want to configure [Authentication and account settings](/server/jsonconfig), [logging](/server/logging), or [cloud storage](/server/cloud-storage).

@@ -454,3 +454,379 @@ fn clients_reject_clear_data_when_ftps_required() {
         .lftp("set ftp:ssl-force yes; set ftp:ssl-protect-data no; get payload -o rejected")
         .rejected("534");
 }
+
+// This separate opt-in scenario needs the seeded OpenLDAP fixture as well as the
+// real FTP client. Keep it out of make test-e2e, which needs no directory service.
+#[cfg(all(feature = "auth_ldap", feature = "usr_ldap"))]
+#[test]
+#[ignore = "requires Docker OpenLDAP fixture and lftp; run make test-ldap"]
+fn lftp_ldap_authentication_and_roots() {
+    let fixture = ldap_fixture();
+    for user in ["alice", "bob"] {
+        fs::create_dir(fixture.path().join("root").join(user)).unwrap();
+        fs::write(
+            fixture.path().join("root").join(user).join("payload"),
+            format!("private data for {user}\n"),
+        )
+        .unwrap();
+    }
+    fs::write(fixture.path().join("upload"), PAYLOAD).unwrap();
+    for variable in ["LDAP_TEST_URL", "LDAP_TEST_LDAPS_URL"] {
+        let url = std::env::var(variable).expect("run make test-ldap");
+        let mut options = ldap_options(&url);
+        options.extend([
+            "--auth-type",
+            "ldap",
+            "--usr-ldap",
+            "--usr-ldap-use-auth-settings",
+            "--usr-ldap-root-attribute",
+            "homeDirectory",
+        ]);
+        let server = fixture.start(
+            &options,
+            &[("UNFTP_AUTH_LDAP_BIND_PASSWORD", "fixture-reader-password")],
+        );
+        let client = |user: &str, password: &str, commands: &str| {
+            ldap_lftp(&fixture, &server, user, password, commands)
+        };
+        for user in ["alice", "bob"] {
+            let password = format!("{user}-password");
+            let transferred = client(user, &password, &format!("cls -1; get payload -o downloaded-{user}; put upload -o stored; get stored -o roundtrip-{user}"));
+            transferred.success();
+            assert!(
+                String::from_utf8_lossy(&transferred.stdout).contains("payload"),
+                "{transferred}"
+            );
+            assert!(
+                String::from_utf8_lossy(&transferred.stderr).contains("230 User logged in"),
+                "{transferred}"
+            );
+            assert_eq!(
+                fs::read(fixture.path().join(format!("downloaded-{user}"))).unwrap(),
+                format!("private data for {user}\n").as_bytes()
+            );
+            assert_eq!(
+                fs::read(fixture.path().join(format!("roundtrip-{user}"))).unwrap(),
+                PAYLOAD
+            );
+            assert_eq!(
+                fs::read(fixture.path().join("root").join(user).join("stored")).unwrap(),
+                PAYLOAD
+            );
+            let other = if user == "alice" { "bob" } else { "alice" };
+            client(
+                user,
+                &password,
+                &format!("get ../{other}/payload -o escaped"),
+            )
+            .rejected("550");
+        }
+        client("ALICE", "alice-password", "get payload -o canonical").success();
+        assert_eq!(
+            fs::read(fixture.path().join("canonical")).unwrap(),
+            b"private data for alice\n"
+        );
+        for (user, password) in [
+            ("alice", "wrong"),
+            ("missing", "password"),
+            ("disabled", "disabled-password"),
+        ] {
+            client(user, password, "get payload -o rejected").rejected("530");
+        }
+    }
+}
+
+// Shared transport settings keep all capability combinations on mandatory FTPS
+// and verified LDAP TLS. No scenario depends on a sibling source checkout.
+#[cfg(any(
+    feature = "auth_ldap",
+    all(feature = "usr_ldap", feature = "auth_jsonfile")
+))]
+fn ldap_fixture() -> Fixture {
+    let fixture = Fixture::new();
+    fixture.certificates(false);
+    fs::copy(
+        std::env::var("LDAP_TEST_CA").expect("run make test-ldap"),
+        fixture.path().join("ldap-ca.pem"),
+    )
+    .unwrap();
+    fixture
+}
+
+#[cfg(any(
+    feature = "auth_ldap",
+    all(feature = "usr_ldap", feature = "auth_jsonfile")
+))]
+fn ldap_options(url: &str) -> Vec<&str> {
+    let mut options = TLS.to_vec();
+    options.extend([
+        "--auth-ldap-url",
+        url,
+        "--auth-ldap-base-dn",
+        "ou=people,dc=example,dc=org",
+        "--auth-ldap-bind-dn",
+        "cn=reader,dc=example,dc=org",
+        "--auth-ldap-ca-file",
+        "ldap-ca.pem",
+        "--auth-ldap-no-system-roots",
+        "--auth-ldap-eligibility-filter",
+        "(&(objectClass=person)(description=ftp-enabled))",
+        "--ftps-required-on-control-channel",
+        "all",
+        "--ftps-required-on-data-channel",
+        "all",
+    ]);
+    options
+}
+
+#[cfg(any(
+    feature = "auth_ldap",
+    all(feature = "usr_ldap", feature = "auth_jsonfile")
+))]
+fn ldap_lftp(
+    fixture: &Fixture,
+    server: &support::Server<'_>,
+    user: &str,
+    password: &str,
+    commands: &str,
+) -> support::ClientOutput {
+    let script = format!(
+        "set cmd:fail-exit yes; set net:timeout 5; set net:max-retries 1; set xfer:timeout 8; \
+         set xfer:clobber yes; set ssl:ca-file ca.pem; set ftp:ssl-force yes; \
+         set ftp:ssl-protect-data yes; open -u {user},{password} ftp://{}; {commands}; bye",
+        server.ftp_addr
+    );
+    fixture.run("lftp", &["--norc", "-d", "-c", &script])
+}
+
+#[cfg(feature = "auth_ldap")]
+#[test]
+#[ignore = "requires Docker OpenLDAP fixture and lftp; run make test-ldap"]
+fn lftp_ldap_credentials_with_json_account_policy() {
+    let fixture = ldap_fixture();
+    fs::create_dir(fixture.path().join("root/alice")).unwrap();
+    fs::write(fixture.path().join("root/alice/payload"), PAYLOAD).unwrap();
+    fs::write(
+        fixture.path().join("users.json"),
+        r#"[
+        {"username":"alice","root":"alice"},
+        {"username":"bob","account_enabled":false}
+    ]"#,
+    )
+    .unwrap();
+    // Use a mounted-secret style file here; the other scenarios cover the
+    // environment source. A trailing newline must not change the bind password.
+    fs::write(
+        fixture.path().join("bind-password"),
+        "fixture-reader-password\n",
+    )
+    .unwrap();
+    for variable in ["LDAP_TEST_URL", "LDAP_TEST_LDAPS_URL"] {
+        let url = std::env::var(variable).expect("run make test-ldap");
+        let mut options = ldap_options(&url);
+        options.extend([
+            "--auth-type",
+            "ldap",
+            "--usr-json-path",
+            "users.json",
+            "--auth-ldap-bind-password-file",
+            "bind-password",
+        ]);
+        let server = fixture.start(&options, &[]);
+        ldap_lftp(
+            &fixture,
+            &server,
+            "ALICE",
+            "alice-password",
+            "get payload -o json-policy",
+        )
+        .success();
+        assert_eq!(
+            fs::read(fixture.path().join("json-policy")).unwrap(),
+            PAYLOAD
+        );
+        for (user, password) in [("alice", "wrong"), ("bob", "bob-password")] {
+            ldap_lftp(&fixture, &server, user, password, "get payload -o denied").rejected("530");
+        }
+    }
+}
+
+#[cfg(all(feature = "usr_ldap", feature = "auth_jsonfile"))]
+#[test]
+#[ignore = "requires Docker OpenLDAP fixture and lftp; run make test-ldap"]
+fn lftp_ldap_details_with_json_credentials() {
+    let fixture = ldap_fixture();
+    fs::create_dir(fixture.path().join("root/alice")).unwrap();
+    fs::write(fixture.path().join("root/alice/payload"), PAYLOAD).unwrap();
+    // Deliberately different from the LDAP password: the directory must supply
+    // account policy only, never override the chosen credential authenticator.
+    fs::write(
+        fixture.path().join("credentials.json"),
+        r#"[
+        {"username":"alice","password":"json-password"},
+        {"username":"disabled","password":"json-password"}
+    ]"#,
+    )
+    .unwrap();
+    for variable in ["LDAP_TEST_URL", "LDAP_TEST_LDAPS_URL"] {
+        let url = std::env::var(variable).expect("run make test-ldap");
+        let owned = ldap_options(&url)
+            .iter()
+            .map(|arg| arg.replace("--auth-ldap-", "--usr-ldap-"))
+            .collect::<Vec<_>>();
+        let mut options = owned.iter().map(String::as_str).collect::<Vec<_>>();
+        options.extend([
+            "--auth-type",
+            "json",
+            "--auth-json-path",
+            "credentials.json",
+            "--usr-ldap",
+            "--usr-ldap-root-attribute",
+            "homeDirectory",
+        ]);
+        let server = fixture.start(
+            &options,
+            &[("UNFTP_USR_LDAP_BIND_PASSWORD", "fixture-reader-password")],
+        );
+        ldap_lftp(
+            &fixture,
+            &server,
+            "alice",
+            "json-password",
+            "get payload -o ldap-policy",
+        )
+        .success();
+        assert_eq!(
+            fs::read(fixture.path().join("ldap-policy")).unwrap(),
+            PAYLOAD
+        );
+        ldap_lftp(
+            &fixture,
+            &server,
+            "alice",
+            "alice-password",
+            "get payload -o denied",
+        )
+        .rejected("530");
+        ldap_lftp(
+            &fixture,
+            &server,
+            "disabled",
+            "json-password",
+            "get payload -o denied",
+        )
+        .rejected("530");
+    }
+}
+
+// Distinct endpoints, trust roots and directory data make accidental auth
+// configuration reuse fail. The case-exact identity also requires the canonical
+// principal (Alice), not the FTP spelling (ALICE), to reach the detail provider.
+#[cfg(all(feature = "auth_ldap", feature = "usr_ldap"))]
+#[test]
+#[ignore = "requires two Docker OpenLDAP fixtures and lftp; run make test-ldap"]
+fn lftp_ldap_independent_directories_and_canonical_identity() {
+    let fixture = ldap_fixture();
+    fs::copy(
+        std::env::var("LDAP_LOOKUP_TEST_CA").unwrap(),
+        fixture.path().join("lookup-ca.pem"),
+    )
+    .unwrap();
+    fs::create_dir(fixture.path().join("root/tenant-alice")).unwrap();
+    fs::write(fixture.path().join("root/tenant-alice/payload"), PAYLOAD).unwrap();
+    fs::create_dir(fixture.path().join("root/alice")).unwrap();
+    fs::write(
+        fixture.path().join("root/alice/payload"),
+        b"wrong directory policy",
+    )
+    .unwrap();
+    for (auth_variable, lookup_variable) in [
+        ("LDAP_TEST_URL", "LDAP_LOOKUP_TEST_URL"),
+        ("LDAP_TEST_LDAPS_URL", "LDAP_LOOKUP_TEST_LDAPS_URL"),
+    ] {
+        let auth_url = std::env::var(auth_variable).unwrap();
+        let lookup_url = std::env::var(lookup_variable).unwrap();
+        let mut options = ldap_options(&auth_url);
+        options.extend([
+            "--auth-type",
+            "ldap",
+            "--auth-ldap-username-attribute",
+            "cn",
+            "--usr-ldap",
+            "--usr-ldap-url",
+            &lookup_url,
+            "--usr-ldap-base-dn",
+            "ou=storage,dc=accounts,dc=org",
+            "--usr-ldap-bind-dn",
+            "cn=lookup-reader,dc=accounts,dc=org",
+            "--usr-ldap-ca-file",
+            "lookup-ca.pem",
+            "--usr-ldap-no-system-roots",
+            "--usr-ldap-username-attribute",
+            "ftpIdentity",
+            "--usr-ldap-eligibility-filter",
+            "(description=storage-enabled)",
+            "--usr-ldap-search-scope",
+            "one-level",
+            "--usr-ldap-root-attribute",
+            "homeDirectory",
+        ]);
+        let env = [
+            ("UNFTP_AUTH_LDAP_BIND_PASSWORD", "fixture-reader-password"),
+            ("UNFTP_USR_LDAP_BIND_PASSWORD", "fixture-lookup-password"),
+        ];
+        {
+            let server = fixture.start(&options, &env);
+            ldap_lftp(
+                &fixture,
+                &server,
+                "ALICE",
+                "alice-password",
+                "get payload -o independent",
+            )
+            .success();
+            assert_eq!(
+                fs::read(fixture.path().join("independent")).unwrap(),
+                PAYLOAD
+            );
+            ldap_lftp(&fixture, &server, "ALICE", "wrong", "get payload -o denied").rejected("530");
+        }
+        // Replacing any lookup field with its authentication counterpart must
+        // fail closed; success above cannot be explained by ignored settings.
+        for (flag, wrong) in [
+            ("--usr-ldap-url", auth_url.as_str()),
+            ("--usr-ldap-base-dn", "ou=people,dc=example,dc=org"),
+            ("--usr-ldap-bind-dn", "cn=reader,dc=example,dc=org"),
+            ("--usr-ldap-username-attribute", "uid"),
+            ("--usr-ldap-eligibility-filter", "(description=ftp-enabled)"),
+        ] {
+            let mut invalid = options.clone();
+            let index = invalid.iter().position(|value| *value == flag).unwrap();
+            invalid[index + 1] = wrong;
+            let server = fixture.start(&invalid, &env);
+            ldap_lftp(
+                &fixture,
+                &server,
+                "ALICE",
+                "alice-password",
+                "get payload -o denied",
+            )
+            .rejected("530");
+        }
+        let server = fixture.start(
+            &options,
+            &[
+                ("UNFTP_AUTH_LDAP_BIND_PASSWORD", "fixture-reader-password"),
+                ("UNFTP_USR_LDAP_BIND_PASSWORD", "fixture-reader-password"),
+            ],
+        );
+        ldap_lftp(
+            &fixture,
+            &server,
+            "ALICE",
+            "alice-password",
+            "get payload -o denied",
+        )
+        .rejected("530");
+    }
+}

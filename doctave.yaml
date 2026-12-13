@@ -16,7 +16,10 @@ navigation:
       - path: docs/server/ftps.md
       - path: docs/server/cloud-storage.md
       - path: docs/server/jsonconfig.md
+      - path: docs/server/jsonfile.md
+      - path: docs/server/pam.md
       - path: docs/server/rest.md
+      - path: docs/server/ldap.md
       - path: docs/server/http-usr.md
       - path: docs/server/pubsub.md
       - path: docs/server/anti-brute.md

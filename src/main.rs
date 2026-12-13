@@ -99,6 +99,7 @@ fn load_user_file(
 
 fn make_auth(
     m: &clap::ArgMatches,
+    #[cfg(feature = "auth_ldap")] ldap: Option<&unftp_auth_ldap::LdapDirectory>,
 ) -> Result<Arc<dyn Authenticator + Send + Sync + 'static>, String> {
     let default_auth_type = AuthType::Anonymous.to_string();
     let input_auth_type = args::str_arg(m, args::AUTH_TYPE).unwrap_or(default_auth_type.as_str());
@@ -151,6 +152,11 @@ fn make_auth(
 
     let auth: Arc<dyn Authenticator + Send + Sync + 'static> = match auth_type_variant {
         AuthType::Anonymous => make_anon_auth()?,
+        #[cfg(feature = "auth_ldap")]
+        AuthType::Ldap => Arc::new(
+            ldap.ok_or("LDAP directory is not configured")?
+                .authenticator(),
+        ),
         #[cfg(feature = "auth_pam")]
         AuthType::Pam => make_pam_auth(m)?,
         #[cfg(feature = "auth_rest")]
@@ -249,7 +255,13 @@ fn make_json_auth(
 
 fn make_user_detail_provider(
     m: &clap::ArgMatches,
+    #[cfg(feature = "usr_ldap")] ldap: Option<&unftp_auth_ldap::LdapDirectory>,
 ) -> Result<Arc<dyn UserDetailProvider<User = user::User> + Send + Sync>, String> {
+    #[cfg(feature = "usr_ldap")]
+    if m.get_flag(args::ldap::USER_DETAILS) {
+        let directory = ldap.ok_or("LDAP directory is not configured")?.clone();
+        return Ok(Arc::new(infra::ldap::user_details(m, directory)?));
+    }
     match (
         args::str_arg(m, args::USR_JSON_PATH),
         args::str_arg(m, args::USR_HTTP_URL),
@@ -302,7 +314,12 @@ mod tests {
                 "--usr-http-url=http://localhost/users/",
             ])
             .unwrap();
-        let error = super::make_user_detail_provider(&args).unwrap_err();
+        let error = super::make_user_detail_provider(
+            &args,
+            #[cfg(feature = "usr_ldap")]
+            None,
+        )
+        .unwrap_err();
         assert!(error.contains("usr_rest"), "{error}");
     }
 }
@@ -596,8 +613,18 @@ where
         .unwrap()
         .to_owned();
 
-    let authenticator = make_auth(arg_matches)?;
-    let user_detail_provider = make_user_detail_provider(arg_matches)?;
+    #[cfg(any(feature = "auth_ldap", feature = "usr_ldap"))]
+    let ldap_directories = infra::ldap::directories(arg_matches)?;
+    let authenticator = make_auth(
+        arg_matches,
+        #[cfg(feature = "auth_ldap")]
+        ldap_directories.authentication.as_ref(),
+    )?;
+    let user_detail_provider = make_user_detail_provider(
+        arg_matches,
+        #[cfg(feature = "usr_ldap")]
+        ldap_directories.user.as_ref(),
+    )?;
 
     let l = log.clone();
 

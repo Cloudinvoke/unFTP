@@ -1,4 +1,6 @@
 use crate::app;
+#[cfg(any(feature = "auth_ldap", feature = "usr_ldap"))]
+pub mod ldap;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use std::str::FromStr;
 use strum_macros::{Display, EnumString};
@@ -88,6 +90,8 @@ pub const TOKIO_CONSOLE_BIND_ADDRESS: &str = "bind-address-tokio-console";
 #[strum(serialize_all = "lowercase")]
 pub enum AuthType {
     Anonymous,
+    #[cfg(feature = "auth_ldap")]
+    Ldap,
     #[cfg(feature = "auth_pam")]
     Pam,
     #[cfg(feature = "auth_rest")]
@@ -414,7 +418,7 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
                 .long("auth-type")
                 .value_name("TYPE")
                 .help("The type of authorization back-end to use. \
-                         Possible values could by 'anonymous', 'pam', 'json' or 'rest', but it depends \
+                         Possible values could by 'anonymous', 'pam', 'json', 'rest' or 'ldap', but it depends \
                          on whether unFTP was compiled to include that particular feature.")
                 //.case_insensitive(true)
                 .env("UNFTP_AUTH_TYPE")
@@ -558,6 +562,11 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
     #[cfg(feature = "auth_rest")]
     {
         cmd = auth_rest_commands(cmd);
+    }
+
+    #[cfg(any(feature = "auth_ldap", feature = "usr_ldap"))]
+    {
+        cmd = ldap::commands(cmd);
     }
 
     #[cfg(feature = "tokio_console")]
@@ -734,4 +743,16 @@ fn auth_rest_commands(cmd: Command) -> Command {
                 .help("Regular expression to try match against value extracted via selector")
                 .env("UNFTP_AUTH_REST_REGEX"),
         )
+}
+
+#[cfg(all(test, not(feature = "auth_ldap")))]
+mod ldap_disabled_tests {
+    #[test]
+    fn minimal_build_rejects_ldap_configuration() {
+        assert!("ldap".parse::<super::AuthType>().is_err());
+        #[cfg(not(feature = "usr_ldap"))]
+        assert!(super::clap_app(".")
+            .try_get_matches_from(["unftp", "--auth-ldap-url=ldaps://localhost"])
+            .is_err());
+    }
 }

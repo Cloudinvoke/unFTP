@@ -65,6 +65,10 @@ image-tag: # Prints the tag that will be used for docker images
 test-e2e: # Run FTP and FTPS interoperability tests with real clients
 	cargo test --locked --test e2e --no-default-features --features auth_jsonfile,usr_rest -- --ignored --nocapture
 
+.PHONY: test-ldap
+test-ldap: # Run unFTP against OpenLDAP and verify FTPS transfers with lftp
+	python3 scripts/test-ldap.py
+
 .PHONY: pr-prep
 pr-prep: # Runs checks to ensure you're ready for a pull request
 	cargo fmt --all -- --check

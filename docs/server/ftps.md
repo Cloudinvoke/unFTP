@@ -115,4 +115,4 @@ curl -v \
   ftp://localhost:2121/  
 ```
 
-Now that we've covered FTPS/TLS configuration, you may want to explore [cloud storage options](/server/cloud-storage) or configure [authentication methods](/server/jsonconfig).
+Now that we've covered FTPS/TLS configuration, you may want to explore [cloud storage options](/server/cloud-storage) or configure [Authentication and account settings](/server/jsonconfig).
