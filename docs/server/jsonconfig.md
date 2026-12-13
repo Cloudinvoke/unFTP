@@ -1,146 +1,76 @@
 ---
-title: Per User Config
+title: Authentication and account settings
 ---
 
-This page explains how to configure per-user settings in unFTP using JSON files, including authentication credentials, user permissions, home directories, and client certificate requirements.
+<!-- Keep this existing URL so links to the former JSON-only guide still work. -->
 
-## Authentication setup
+unFTP checks who a user is, then loads their account settings. You can use different sources for these two steps—for example, LDAP for passwords and JSON for storage roots and permissions.
 
-Create a credentials file (e.g. credentials.json):
+The first step uses an authenticator; the second uses a **user-detail provider**,
+the technical term for an account-settings source. Both steps must succeed:
+a missing or disabled account in the selected source rejects login even with
+valid credentials. Usernames in both sources must match the identity returned
+by the authenticator.
 
-```json
-[
-  {
-    "username": "alice",
-    "password": "12345678"
-  },
-  {
-    "username": "bob",
-    "password": "secret"
-  }
-]
-```
+## Choose how to authenticate
 
-```sh
-unftp \
-    --auth-type=json \
-    --auth-json-path=credentials.json
-```
+Select the credential method with `--auth-type`.
 
-## Generating secure passwords
+| Method | Selection | Required Rust feature | Guide |
+| --- | --- | --- | --- |
+| JSON credentials file | `--auth-type json` | `auth_jsonfile` | [JSON authentication and account settings](/server/jsonfile) |
+| HTTP authentication API | `--auth-type rest` | `auth_rest` | [REST authentication](/server/rest) |
+| LDAP directory | `--auth-type ldap` | `auth_ldap` | [LDAP authentication and account settings](/server/ldap) |
+| Host PAM service | `--auth-type pam` | `auth_pam` on supported Unix builds | [PAM authentication](/server/pam) |
+| Anonymous access | `--auth-type anonymous` | Always available | [Starting unFTP](/server/starting) |
 
-We provide a tool that generates a secure password for you. Its container is
-still published under the former Docker Hub namespace; there is no
-`cloudinvoke/unftp-key-generator` image yet.
+Anonymous authentication accepts the supplied username and password without
+verifying identity. Select it only when you intend to offer anonymous access.
+Use [FTPS](/server/ftps) to protect client credentials and data; encryption of an
+HTTP or LDAP backend connection protects a separate network hop.
 
-Generating a secure password is as simple as this:
+## Choose where account settings come from
 
-```shell
-➜ docker run -ti bolcom/unftp-key-generator -u
+Choose one source independently of `--auth-type`.
 
-Enter username or press ENTER to finish: hannes
-Enter password or press ENTER to generate one:
-Generated password: 4?KH[FN=W@bztq%[
-[
-  {
-    "username": "hannes",
-    "pbkdf2_salt": "+uhutJYSS7Y=",
-    "pbkdf2_key": "sXdS1w0cH+bsNLKwW/Mek0hGXoJr+hrBJ1AjkubePiM=",
-    "pbkdf2_iter": 500000
-  }
-]
-```
+| Provider | Selection | Required Rust feature | Guide |
+| --- | --- | --- | --- |
+| Default account settings | No account-settings option | Always available | Defaults below |
+| Local JSON account file | `--usr-json-path` | Always available; does not require `auth_jsonfile` | [JSON account settings](/server/jsonfile#account-settings) |
+| HTTP account API | `--usr-http-url` | `usr_rest` | [Account settings over HTTP](/server/http-usr) |
+| LDAP account settings | `--usr-ldap` | `usr_ldap` | [LDAP account settings](/server/ldap#account-lookup-and-storage-roots) |
 
-Then add it to the JSON credentials file. Notice the use of the `pbkdf2_salt`, `pbkdf2_key` and `pbkdf2_iter` fields 
-instead of the `password` field.
+With no explicit provider, an authenticated account is enabled, has all unFTP
+file-operation permissions, and has no additional per-user root restriction.
+The configured storage backend root, the server process's access, and backend
+capabilities still bound what the session can do. Authentication can impose its
+own restrictions independently of these defaults.
 
-```json
-[
-  {
-    "username": "alice",
-    "password": "12345678"
-  },
-  {
-    "username": "bob",
-    "password": "secret"
-  },
-  {
-    "username": "carol",
-    "pbkdf2_salt": "Hp1WZRnzOUM=",
-    "pbkdf2_key": "BOipkps/qYxlMLiuFcRjYUKivclvVXsc8f0T2pIvG6U=",
-    "pbkdf2_iter": 500000
-  }
-]
-```
+JSON and HTTP account settings support enabled status, a root within the storage
+backend, and file-operation permissions. LDAP lookup enforces the configured
+eligibility filter and can explicitly map a directory attribute to a storage
+root; it does not automatically translate directory groups into unFTP file
+permissions. Each method's guide describes its policy and defaults.
 
-For more advanced usage see the documentation of the [unftp_auth_jsonfile](https://docs.rs/unftp-auth-jsonfile/0.2.1/unftp_auth_jsonfile)
-crate. The key generator tool also have advanced options that you can see by running the container with the `-h` option i.e.
+## Combine methods
 
-```shell
-docker run -ti bolcom/unftp-key-generator -h
-```
+- **JSON for both steps:** use separate files or a combined file, selecting it
+  with both `--auth-json-path` and `--usr-json-path`.
+- **LDAP passwords with HTTP settings:** keep directory credentials and manage
+  FTP-specific roots and permissions through an API.
+- **JSON passwords with LDAP settings:** use local credentials and directory-managed
+  account eligibility or storage roots.
 
-## Per-User Settings
+Account settings apply to each new session. JSON files are loaded at startup;
+restart after changing them. HTTP and LDAP settings are fetched at login.
+Changing a source does not alter existing sessions.
 
-To do per-user settings you can expand the above-mentioned JSON file to also include some per user settings:
+## Build availability
 
-```json
-[
-  {
-    "username": "alice",
-    "password": "12345678",
-    "vfs_perms": ["-mkdir","-rmdir","-del","-ren", "-md5"],
-    "root": "alice",
-    "account_enabled": true
-  },
-  {
-    "username": "bob",
-    "password": "secret",
-    "client_cert": {
-      "allowed_cn": "bob-the-builder"
-    }
-  },
-  {
-    "username": "vincent",
-    "root": "vincent",
-    "vfs_perms": ["none", "+put", "+md5"],
-    "client_cert": {}
-  }  
-]
-```
+The feature names above are build-time choices, not runtime flags. Default builds
+include JSON, REST, and LDAP authentication and HTTP/LDAP account settings. PAM
+needs `auth_pam`. Check `unftp --help` or see
+[selective compiling](https://github.com/Cloudinvoke/unFTP#selective-compiling).
 
-And let unFTP point to it:
-
-```sh
-unftp \
-    --auth-type=json \
-    --auth-json-path=users.json \
-    --usr-json-path=users.json \
-    ...
-```
-
-In the above configuration we use:
-
-* `vfs_perms` - Specifies what permissions users can have. Alice cannot create directories, remove them, delete files nor 
-  calculate the md5 of files. Bob can do everything while Vincent can only do uploads and calculate md5 files. Valid values
-  here are "none", "all", "-mkdir, "-rmdir, "-del","-ren", "-md5", "-get", "-put", "-list", "+mkdir", "+rmdir", "+del", 
-  "+ren", "+md5", "+get", "+put" and "+list".
-* `root` - Sets the home directory of the user relative to the storage back-end root. Alice can only see files inside 
-  `$SB_ROOT/alice`, Bob can see all files and Vincent thinks `$SB_ROOT/vincent` is the FTP root similar to Alice.
-* `account_enabled` - Allows to disable the user's account completely
-* `client_cert` - Allows specifying whether a client certificate is required and how to handle it. Alice logs in with 
-  normal user/password authentication. No client certificate needed. Bob needs to provide a valid client certificate 
-  with common name (CN) containing, 'bob-the-builder' and also needs to provide a password. Vincent can do passwordless 
-  login when providing a valid certificate.
-
-## Compressing configuration files
-
-Since unFTP v0.14.0, the `auth-json-path` and `usr-json-path` also support JSON files that are compressed with gzip, or gzip+base64-encoded.
-
-This comes in handy when your storage is limited, and you have many users in your configuration.
-When running unFTP as a container in a [Kubernetes](https://kubernetes.io/) Pod for example.
-In such a setup you may have your JSON credentials file mapped into your pod via a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) or a [Secret](https://kubernetes.io/docs/concepts/configuration/secret/).
-The size of these resources is limited.
-By compressing the file you can grow to a larger number of users before you technically require an external database solution.
-
-Now that we've covered JSON-based user configuration, you may want to explore [REST authentication](/server/rest) or [user configuration over HTTP](/server/http-usr) for more dynamic setups.
+With an authentication method chosen, follow its setup guide above, then
+configure [FTPS](/server/ftps) to protect client connections.

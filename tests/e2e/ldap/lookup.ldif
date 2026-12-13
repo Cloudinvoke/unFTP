@@ -1,0 +1,27 @@
+dn: dc=accounts,dc=org
+objectClass: domain
+dc: accounts
+
+dn: ou=storage,dc=accounts,dc=org
+objectClass: organizationalUnit
+ou: storage
+
+dn: cn=lookup-reader,dc=accounts,dc=org
+objectClass: organizationalRole
+objectClass: simpleSecurityObject
+cn: lookup-reader
+userPassword: fixture-lookup-password
+
+dn: uid=lookup-alice,ou=storage,dc=accounts,dc=org
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: extensibleObject
+uid: lookup-alice
+ftpIdentity: Alice
+cn: Storage Alice
+sn: Example
+uidNumber: 2001
+gidNumber: 2001
+homeDirectory: /tenant-alice
+description: storage-enabled
+

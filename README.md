@@ -1,11 +1,13 @@
 # unFTP
 
+[![Docs](https://img.shields.io/badge/docs-unftp.rs-blue)](https://unftp.rs/server)
+[![Crate License](https://img.shields.io/crates/l/unftp.svg)](https://crates.io/crates/unftp)
 [![Build Status](https://github.com/Cloudinvoke/unFTP/workflows/build/badge.svg?branch=master)](https://github.com/Cloudinvoke/unFTP/actions)
 [![Docker Pulls](https://img.shields.io/docker/pulls/cloudinvoke/unftp.svg?maxAge=2592000?style=plastic)](https://hub.docker.com/r/cloudinvoke/unftp/)
 [![Follow on Telegram](https://img.shields.io/badge/follow%20on-Telegram-brightgreen.svg)](https://t.me/unftp)
-[![Ko-fi](https://img.shields.io/badge/donate-ko--fi-red)](https://ko-fi.com/hannesdejager)
 [![Downloads](https://img.shields.io/crates/d/unftp.svg?logo=rust)](https://crates.io/crates/unftp)
 [![GitHub Stars](https://img.shields.io/github/stars/Cloudinvoke/unFTP?style=flat)](https://github.com/Cloudinvoke/unFTP/stargazers)
+[![Ko-fi](https://img.shields.io/badge/donate-ko--fi-red)](https://ko-fi.com/hannesdejager)
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/unftp.svg?exclude_unsupported=1)](https://repology.org/project/unftp/versions)
 
@@ -71,9 +73,9 @@ See [the Docker section on the unftp.rs website](https://unftp.rs/server/docker)
 
 ## Selective compiling
 
-The unFTP `Cargo.toml` file lists features that allows enabling or disabling storage and authentication back-ends.
+The unFTP `Cargo.toml` file lists features that allow enabling or disabling storage backends, authenticators, and user-detail providers.
 
-These are the default ones: "auth_rest", "sbe_gcs", "auth_jsonfile", "sbe_opendal".
+These are the default ones: "auth_ldap", "usr_ldap", "auth_rest", "usr_rest", "sbe_gcs", "auth_jsonfile", "sbe_opendal".
 
 The binary called `unftp_x86_64-unknown-linux-gnu` that we provide via the unFTP GitHub releases also enables
 `auth_pam`.
@@ -87,13 +89,32 @@ The binary called `unftp_x86_64-unknown-linux-gnu` that we provide via the unFTP
 | `sbe_iso`     | Enables serving ISO 9660 images as FTP storage backends via [`unftp-sbe-iso`](https://crates.io/crates/unftp-sbe-iso). |
 | `sbe_opendal` | Enables generic cloud storage support using [`unftp-sbe-opendal`](https://crates.io/crates/unftp-sbe-opendal).         |
 
-### 🔐 Auth Back-end Extensions
+### 🔐 Authentication Back-end Extensions
 
-| Feature         | Description                                                                                                              |
-|-----------------|--------------------------------------------------------------------------------------------------------------------------|
-| `auth_jsonfile` | Enables authentication from a local JSON file via [`unftp-auth-jsonfile`](https://crates.io/crates/unftp-auth-jsonfile). |
-| `auth_pam`      | Enables authentication via PAM using [`unftp-auth-pam`](https://crates.io/crates/unftp-auth-pam).                        |
-| `auth_rest`     | Enables HTTP-based authentication using [`unftp-auth-rest`](https://crates.io/crates/unftp-auth-rest).                   |
+| Feature | Description |
+| --- | --- |
+| `auth_ldap` | LDAP credential authentication via [`unftp-auth-ldap`](https://crates.io/crates/unftp-auth-ldap). See [configuration](docs/server/ldap.md). |
+| `auth_jsonfile` | Authentication from a local JSON file via [`unftp-auth-jsonfile`](https://crates.io/crates/unftp-auth-jsonfile). |
+| `auth_pam` | PAM authentication using [`unftp-auth-pam`](https://crates.io/crates/unftp-auth-pam). |
+| `auth_rest` | HTTP credential authentication using [`unftp-auth-rest`](https://crates.io/crates/unftp-auth-rest). |
+
+### 👤 User-detail Providers
+
+[Authentication and account settings](docs/server/jsonconfig.md) are independent.
+User-detail providers supply account settings, such as enabled status, storage
+root, and permissions, independently of credential authentication. Select one
+provider; without an explicit selection, unFTP uses default account settings.
+
+| Provider | Required Cargo feature | Selection |
+| --- | --- | --- |
+| Default account settings | Always included | Used when no user-detail provider is selected. |
+| [Local JSON file](docs/server/jsonfile.md) | Always included; does not require `auth_jsonfile` | `--usr-json-path <PATH>` |
+| [HTTP account lookup](docs/server/http-usr.md) via `unftp-auth-rest` | `usr_rest` | `--usr-http-url <URL>` |
+| [LDAP account lookup](docs/server/ldap.md) via `unftp-auth-ldap` | `usr_ldap` | `--usr-ldap` with independent directory settings or explicit authentication-setting reuse |
+
+For example, enable `auth_ldap,usr_rest` for LDAP credentials with HTTP account
+settings, or `auth_jsonfile,usr_ldap` for JSON-file credentials with LDAP settings.
+Both `usr_rest` and `usr_ldap` are default features.
 
 ## Getting help and staying informed
 

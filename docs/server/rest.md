@@ -1,47 +1,42 @@
 ---
-title: REST auth
+title: REST authentication
 ---
 
-This page explains how to configure unFTP to authenticate users via HTTP REST API calls, allowing you to integrate with your own authentication service.
+Use an HTTP API to check FTP usernames and passwords. Configure the request body and the response that indicates a successful login.
 
-There are multiple ways to externalize authentication, rather than [local JSON authentication](/server/jsonconfig).
-This page explains how to use the REST authenticator.
-With the REST method, you provide your own HTTP endpoint.
-You can use any method like GET or POST, and you can customize unFTP to support your API.
-
-## Set up
-
-Example:
+This method requires `auth_rest`, enabled in default builds. Have an API endpoint
+ready, then configure unFTP:
 
 ```sh
 unftp \
-    --auth-type rest \
-    --auth-rest-method POST \
-    --auth-rest-url http://localhost:5000/v1/ftp-auth \
-    --auth-rest-body '{"username":"{USER}","password":"{PASS}"}' \
-    --auth-rest-selector /status \
-    --auth-rest-regex successful
+  --auth-type rest \
+  --auth-rest-method POST \
+  --auth-rest-url http://localhost:5000/v1/ftp-auth \
+  --auth-rest-body '{"username":"{USER}","password":"{PASS}"}' \
+  --auth-rest-selector /status \
+  --auth-rest-regex '^"successful"$'
 ```
 
-Let's say, a user `alice` logs in on the unFTP server.
-With the above configuration unFTP will build an HTTP POST authentication request for http://localhost:5000/v1/ftp-auth
-It will replace the placeholders `{USER}`, and `{PASS}` with the given FTP username and password:
+For `alice` with password `abc1234`, unFTP sends this POST body:
 
 ```json
 {"username":"alice","password":"abc1234"}
 ```
 
-And, if the login was successful, the server should respond with something like:
+The API should return a JSON response such as:
 
 ```json
-{"message":"User logged in.","status":"successful"}
+{"status":"successful"}
 ```
 
-The REST authenticator uses the `/status` JSON pointer, and matches it to `"successful"`.
+The `/status` JSON pointer selects the response value. The regex matches its
+JSON representation, including the quotes around a string. This example accepts
+only `"successful"`; return another value, such as `"denied"`, to reject credentials.
+The configured body match determines success, not the HTTP status alone.
 
-Aside from the placeholders `{USER}` and `{PASS}` you can use `{IP}`.
-That will add the source IP address of the connected client.
-That is in case if you want to perform client-IP whitelisting, next to regular username and password.
+Use `{IP}` to include the client’s source IP address in the request.
+Use HTTPS for a remote API and [FTPS](/server/ftps) to protect client connections;
+the loopback HTTP endpoint above is for local use.
 
-Now that we've covered REST authentication, you may want to explore [user configuration over HTTP](/server/http-usr) or return to [JSON-based configuration](/server/jsonconfig).
-
+For storage roots and permissions, configure [Account settings over HTTP](/server/http-usr)
+or [JSON account settings](/server/jsonfile#account-settings).

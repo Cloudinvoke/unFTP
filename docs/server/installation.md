@@ -69,13 +69,17 @@ nix-shell -p uradvd
 
 ## From Source
 
-You'll need [Rust](https://rust-lang.org) 1.67.1 (including `cargo`) or higher to build unFTP. Then:
+You'll need [Rust](https://rust-lang.org) 1.95 (including `cargo`) or higher to build unFTP.
+The default OpenDAL storage dependencies require this minimum; CI checks both
+default and all-feature builds with Rust 1.95. Then:
 
 ```sh
-cargo install unftp
+cargo install --locked unftp
 ```
 
-and find unftp in `~/.cargo/bin/unftp`. You may want to add `~/.cargo/bin` to your PATH if you haven't done so. The
+The `--locked` option uses the dependency versions verified by the minimum-Rust CI check.
+
+Find unftp in `~/.cargo/bin/unftp`. You may want to add `~/.cargo/bin` to your PATH if you haven't done so. The
 above
 merely creates the binary there, it won't start it as a service at the moment.
 
