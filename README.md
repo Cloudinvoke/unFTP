@@ -116,6 +116,16 @@ For example, enable `auth_ldap,usr_rest` for LDAP credentials with HTTP account
 settings, or `auth_jsonfile,usr_ldap` for JSON-file credentials with LDAP settings.
 Both `usr_rest` and `usr_ldap` are default features.
 
+### SITE Command Extensions
+
+These features are disabled by default and can be enabled independently, for example
+with `cargo build --features site_hash,site_mime_type`.
+
+| Feature | Description |
+|---------|-------------|
+| `site_hash` | Enables `SITE HASH` for file checksums via [`unftp-site-hash`](https://crates.io/crates/unftp-site-hash). |
+| `site_mime_type` | Enables `SITE MIME-TYPE` via [`unftp-site-mime-type`](https://crates.io/crates/unftp-site-mime-type). |
+
 ## Getting help and staying informed
 
 Support is given on a best effort basis. You are welcome to engage us
