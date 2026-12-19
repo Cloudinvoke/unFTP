@@ -1,23 +1,15 @@
 use crate::app;
-#[cfg(any(feature = "auth_ldap", feature = "usr_ldap"))]
 pub mod ldap;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use std::str::FromStr;
 use strum_macros::{Display, EnumString};
 
-#[cfg(feature = "auth_jsonfile")]
 pub const AUTH_JSON_PATH: &str = "auth-json-path";
-#[cfg(feature = "auth_pam")]
 pub const AUTH_PAM_SERVICE: &str = "auth-pam-service";
-#[cfg(feature = "auth_rest")]
 pub const AUTH_REST_BODY: &str = "auth-rest-body";
-#[cfg(feature = "auth_rest")]
 pub const AUTH_REST_METHOD: &str = "auth-rest-method";
-#[cfg(feature = "auth_rest")]
 pub const AUTH_REST_REGEX: &str = "auth-rest-regex";
-#[cfg(feature = "auth_rest")]
 pub const AUTH_REST_SELECTOR: &str = "auth-rest-selector";
-#[cfg(feature = "auth_rest")]
 pub const AUTH_REST_URL: &str = "auth-rest-url";
 pub const AUTH_TYPE: &str = "auth-type";
 pub const ACTIVE_PASSIVE_MODE: &str = "active-passive-mode";
@@ -35,31 +27,18 @@ pub const FTPS_SESSION_REUSE: &str = "ftps-session-reuse";
 pub const FTPS_TRUST_STORE: &str = "ftps-trust-store";
 pub const HELP_TEXT: &str = "help-text";
 pub const HELP_TEXT_FILE: &str = "help-text-file";
-#[cfg(feature = "sbe_gcs")]
 pub const GCS_BASE_URL: &str = "sbe-gcs-base-url";
-#[cfg(feature = "sbe_gcs")]
 pub const GCS_BUCKET: &str = "sbe-gcs-bucket";
-#[cfg(feature = "sbe_gcs")]
 pub const GCS_KEY_FILE: &str = "sbe-gcs-key-file";
-#[cfg(feature = "sbe_gcs")]
 pub const GCS_ROOT: &str = "sbe-gcs-root";
-#[cfg(feature = "sbe_gcs")]
 pub const GCS_SERVICE_ACCOUNT: &str = "sbe-gcs-service-account";
-#[cfg(feature = "sbe_iso")]
 pub const ISO_FILE: &str = "sbe-iso-file";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_ROOT: &str = "sbe-opendal-azblob-root";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_CONTAINER: &str = "sbe-opendal-azblob-container";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_ENDPOINT: &str = "sbe-opendal-azblob-endpoint";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_ACCOUNT_NAME: &str = "sbe-opendal-azblob-account-name";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_ACCOUNT_KEY: &str = "sbe-opendal-azblob-account-key";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_SAS_TOKEN: &str = "sbe-opendal-azblob-sas-token";
-#[cfg(feature = "sbe_azblob")]
 pub const AZBLOB_BATCH_MAX_OPERATIONS: &str = "sbe-opendal-azblob-batch-max-operations";
 pub const HTTP_BIND_ADDRESS: &str = "bind-address-http";
 pub const IDLE_SESSION_TIMEOUT: &str = "idle-session-timeout";
@@ -83,7 +62,6 @@ pub const GLOG_LOGNAME: &str = "log-google-logname";
 pub const GLOG_LEVEL_LABEL: &str = "log-google-level-label";
 pub const GLOG_RESOURCE_TYPE: &str = "log-google-resource-type";
 pub const GLOG_LABELS_FILE: &str = "log-google-labels-file";
-#[cfg(feature = "tokio_console")]
 pub const TOKIO_CONSOLE_BIND_ADDRESS: &str = "bind-address-tokio-console";
 
 #[derive(Debug, EnumString, Display, PartialEq)]
@@ -92,7 +70,7 @@ pub enum AuthType {
     Anonymous,
     #[cfg(feature = "auth_ldap")]
     Ldap,
-    #[cfg(feature = "auth_pam")]
+    #[cfg(all(feature = "auth_pam", unix))]
     Pam,
     #[cfg(feature = "auth_rest")]
     Rest,
@@ -463,14 +441,7 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
                 .help("The path to a JSON user detail file")
                 .env("UNFTP_USR_JSON_PATH"),
         )
-        .arg(
-            Arg::new(USR_HTTP_URL)
-                .long("usr-http-url")
-                .value_name("URL")
-                .help("The URL to fetch user details from via a GET request. The username will be appended to this path.")
-                .env("UNFTP_USR_HTTP_URL")
-                .hide(!cfg!(feature = "usr_rest")),
-        )
+        .arg(user_http_arg())
         .arg(
             Arg::new(PUBSUB_BASE_URL)
                 .long("ntf-pubsub-base-url")
@@ -549,7 +520,7 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
         cmd = sbe_iso_commands(cmd);
     }
 
-    #[cfg(feature = "auth_pam")]
+    #[cfg(all(feature = "auth_pam", unix))]
     {
         cmd = auth_pam_commands(cmd);
     }
@@ -571,20 +542,32 @@ pub(crate) fn clap_app(tmp_dir: &str) -> Command {
 
     #[cfg(feature = "tokio_console")]
     {
-        cmd = cmd.arg(
+        cmd = tokio_console_commands(cmd);
+    }
+
+    cmd
+}
+
+fn user_http_arg() -> Arg {
+    Arg::new(USR_HTTP_URL)
+                .long("usr-http-url")
+                .value_name("URL")
+                .help("The URL to fetch user details from via a GET request. The username will be appended to this path.")
+                .env("UNFTP_USR_HTTP_URL")
+                .hide(!cfg!(feature = "usr_rest"))
+}
+
+fn tokio_console_commands(cmd: Command) -> Command {
+    cmd.arg(
             Arg::new(TOKIO_CONSOLE_BIND_ADDRESS)
                 .long("bind-address-tokio-console")
                 .value_name("HOST_PORT")
                 .help("Sets the host and port to bind to for tokio-console. Allows multiple unFTP servers to run simultaneously on the same host.")
                 .env("UNFTP_BIND_ADDRESS_TOKIO_CONSOLE")
                 .default_value("127.0.0.1:6669"),
-        );
-    }
-
-    cmd
+        )
 }
 
-#[cfg(feature = "sbe_iso")]
 fn sbe_iso_commands(cmd: Command) -> Command {
     cmd.arg(
         Arg::new(ISO_FILE)
@@ -596,7 +579,6 @@ fn sbe_iso_commands(cmd: Command) -> Command {
     )
 }
 
-#[cfg(feature = "sbe_gcs")]
 fn sbe_gcs_commands(cmd: Command) -> Command {
     cmd.arg(
         Arg::new(GCS_BASE_URL)
@@ -637,7 +619,6 @@ fn sbe_gcs_commands(cmd: Command) -> Command {
         )
 }
 
-#[cfg(feature = "sbe_azblob")]
 fn sbe_azblob_commands(cmd: Command) -> Command {
     cmd.arg(
           Arg::new(AZBLOB_ROOT)
@@ -682,7 +663,6 @@ fn sbe_azblob_commands(cmd: Command) -> Command {
         )
 }
 
-#[cfg(feature = "auth_pam")]
 fn auth_pam_commands(cmd: Command) -> Command {
     cmd.arg(
         Arg::new(AUTH_PAM_SERVICE)
@@ -693,7 +673,6 @@ fn auth_pam_commands(cmd: Command) -> Command {
     )
 }
 
-#[cfg(feature = "auth_jsonfile")]
 fn auth_jsonfile_commands(cmd: Command) -> Command {
     cmd.arg(
         Arg::new(AUTH_JSON_PATH)
@@ -704,7 +683,6 @@ fn auth_jsonfile_commands(cmd: Command) -> Command {
     )
 }
 
-#[cfg(feature = "auth_rest")]
 fn auth_rest_commands(cmd: Command) -> Command {
     cmd.arg(
         Arg::new(AUTH_REST_URL)
@@ -754,5 +732,92 @@ mod ldap_disabled_tests {
         assert!(super::clap_app(".")
             .try_get_matches_from(["unftp", "--auth-ldap-url=ldaps://localhost"])
             .is_err());
+    }
+}
+
+/// Read only variable names here: values (including empty and false) denote an
+/// explicit setting, and must never be copied into capability diagnostics.
+pub(crate) fn validate_environment() -> Result<(), String> {
+    let groups = [
+        (
+            Command::new("metadata").arg(user_http_arg()),
+            cfg!(feature = "usr_rest"),
+            "usr_rest",
+        ),
+        (
+            auth_jsonfile_commands(Command::new("metadata")),
+            cfg!(feature = "auth_jsonfile"),
+            "auth_jsonfile",
+        ),
+        (
+            auth_pam_commands(Command::new("metadata")),
+            cfg!(all(feature = "auth_pam", unix)),
+            "auth_pam on Unix",
+        ),
+        (
+            auth_rest_commands(Command::new("metadata")),
+            cfg!(feature = "auth_rest"),
+            "auth_rest",
+        ),
+        (
+            sbe_gcs_commands(Command::new("metadata")),
+            cfg!(feature = "sbe_gcs"),
+            "sbe_gcs",
+        ),
+        (
+            sbe_azblob_commands(Command::new("metadata")),
+            cfg!(feature = "sbe_azblob"),
+            "sbe_azblob",
+        ),
+        (
+            sbe_iso_commands(Command::new("metadata")),
+            cfg!(feature = "sbe_iso"),
+            "sbe_iso",
+        ),
+        (
+            tokio_console_commands(Command::new("metadata")),
+            cfg!(feature = "tokio_console"),
+            "tokio_console",
+        ),
+    ];
+    let mut unavailable = Vec::new();
+    let mut check = |arg: &Arg, available: bool, requirement: &str| {
+        if !available {
+            if let Some(name) = arg.get_env() {
+                if std::env::var_os(name).is_some() {
+                    unavailable.push(format!("{} requires {requirement}", name.to_string_lossy()));
+                }
+            }
+        }
+    };
+    for (command, available, requirement) in &groups {
+        for arg in command.get_arguments() {
+            check(arg, *available, requirement);
+        }
+    }
+    // LDAP registers both roles together, but each role has its own capability.
+    // Reuse needs both; explicit false still represents a policy override.
+    let ldap = ldap::commands(Command::new("metadata"));
+    for arg in ldap.get_arguments() {
+        let user = arg.get_id().as_str().starts_with("usr-");
+        let (available, requirement) = if arg.get_id() == ldap::USE_AUTH_SETTINGS {
+            (
+                cfg!(all(feature = "auth_ldap", feature = "usr_ldap")),
+                "auth_ldap and usr_ldap",
+            )
+        } else if user {
+            (cfg!(feature = "usr_ldap"), "usr_ldap")
+        } else {
+            (cfg!(feature = "auth_ldap"), "auth_ldap")
+        };
+        check(arg, available, requirement);
+    }
+    if unavailable.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "Unavailable environment configuration: {}",
+            unavailable.join("; ")
+        ))
     }
 }

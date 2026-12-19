@@ -26,6 +26,7 @@ pub struct DirectoryArgs {
 }
 
 impl DirectoryArgs {
+    #[cfg(any(feature = "auth_ldap", feature = "usr_ldap"))]
     pub fn settings(&self) -> [&'static str; 15] {
         [
             self.url,

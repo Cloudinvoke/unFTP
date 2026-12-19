@@ -11,6 +11,20 @@ program arguments type the following:
 unftp --help
 ```
 
+Environment settings for optional capabilities require a binary built with the
+corresponding Cargo feature (PAM also requires Unix). unFTP checks these settings
+before parsing arguments or starting listeners and background services, and reports
+only variable names and required features, never their values. This also applies
+to `--help` and `--version` invocations.
+
+An explicitly set variable counts as configuration even when its value is empty
+or `false`. Unset the variable to remove configuration for an unavailable capability.
+For supported capabilities, normal parsing and validation still apply; in particular,
+LDAP's explicit `false` settings remain overrides and can conflict with directory
+reuse. Unrelated variables are ignored. Authentication and storage selectors retain
+their normal validation, and configuration for an available but unselected backend
+retains its existing behavior.
+
 To run passwordless unFTP with everything set to the defaults:
 
 ```sh

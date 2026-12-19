@@ -47,6 +47,36 @@ jobs:
       - run: cargo check --locked --workspace
       - run: cargo check --locked --workspace --all-features
 
+  environment_capabilities:
+    name: Environment capabilities (${{ matrix.features }})
+    env:
+      RUSTFLAGS: --cfg tokio_unstable
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        features:
+          - ""
+          - auth_jsonfile
+          - auth_pam
+          - auth_rest
+          - usr_rest
+          - auth_ldap
+          - usr_ldap
+          - sbe_gcs
+          - sbe_azblob
+          - sbe_iso
+          - tokio_console
+          - auth_ldap,usr_ldap,auth_pam,auth_rest,usr_rest,sbe_gcs,auth_jsonfile,sbe_azblob,sbe_iso,tokio_console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libpam-dev libfuse-dev
+      - run: cargo test --locked --no-default-features --features '${{ matrix.features }}' --test environment_capabilities
+
   get_version:
     name: Get unFTP version
     if: ${{ github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') }}

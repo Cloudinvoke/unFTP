@@ -48,7 +48,7 @@ use std::{
     sync::Arc,
     time::Duration,
 };
-#[cfg(feature = "auth_pam")]
+#[cfg(all(feature = "auth_pam", unix))]
 use unftp_auth_pam as pam;
 #[cfg(feature = "usr_rest")]
 use unftp_auth_rest::RestUserDetailProviderBuilder;
@@ -114,7 +114,7 @@ fn make_auth(
         }
     };
 
-    #[cfg(feature = "auth_pam")]
+    #[cfg(all(feature = "auth_pam", unix))]
     {
         if auth_type_variant != AuthType::Pam && m.contains_id(args::AUTH_PAM_SERVICE) {
             return Err(format!(
@@ -161,7 +161,7 @@ fn make_auth(
             ldap.ok_or("LDAP directory is not configured")?
                 .authenticator(),
         ),
-        #[cfg(feature = "auth_pam")]
+        #[cfg(all(feature = "auth_pam", unix))]
         AuthType::Pam => make_pam_auth(m)?,
         #[cfg(feature = "auth_rest")]
         AuthType::Rest => make_rest_auth(m)?,
@@ -176,7 +176,7 @@ fn make_anon_auth() -> Result<Arc<dyn Authenticator + Send + Sync + 'static>, St
     Ok(Arc::new(auth_spi::AnonymousAuthenticator))
 }
 
-#[cfg(feature = "auth_pam")]
+#[cfg(all(feature = "auth_pam", unix))]
 fn make_pam_auth(
     m: &clap::ArgMatches,
 ) -> Result<Arc<dyn Authenticator + Send + Sync + 'static>, String> {
@@ -1058,6 +1058,11 @@ fn get_host_name() -> String {
 #[tokio::main]
 async fn main() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+    if let Err(error) = args::validate_environment() {
+        eprintln!("Error: {error}");
+        process::exit(1);
+    }
 
     let tmp_dir = env::temp_dir();
     let tmp_dir = tmp_dir.as_path().to_str().unwrap();
