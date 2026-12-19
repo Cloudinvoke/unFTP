@@ -138,6 +138,9 @@ jobs:
           args: --all-features --workspace -- -D warnings
 
   test:
+    # These tests start binaries with the tokio_console feature enabled.
+    env:
+      RUSTFLAGS: --cfg tokio_unstable
     name: Run Tests
     runs-on: ubuntu-latest
     services:
@@ -219,6 +222,9 @@ jobs:
         run: make test-ldap
 
   test-hack-each-feature:
+    # These tests start binaries with the tokio_console feature enabled.
+    env:
+      RUSTFLAGS: --cfg tokio_unstable
     name: Test Each Feature
     runs-on: ubuntu-latest
     services:
@@ -248,6 +254,9 @@ jobs:
         run: cargo hack test --each-feature
 
   test-hack-all-features:
+    # These tests start binaries with the tokio_console feature enabled.
+    env:
+      RUSTFLAGS: --cfg tokio_unstable
     name: Test All Features
     runs-on: ubuntu-latest
     services:
