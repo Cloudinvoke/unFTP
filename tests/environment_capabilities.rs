@@ -161,6 +161,7 @@ fn supported_environment_can_start_a_listener() {
     if cfg!(feature = "tokio_console") {
         command.args(["--bind-address-tokio-console", "127.0.0.1:0"]);
     }
+    let server_log = tempfile::NamedTempFile::new().unwrap();
     let server = command
         .env_clear()
         .env("UNFTP_AUTH_TYPE", "anonymous")
@@ -168,26 +169,35 @@ fn supported_environment_can_start_a_listener() {
         .env("UNFTP_BIND_ADDRESS_HTTP", "127.0.0.1:0")
         .env("UNFTP_UNRELATED", "ignored")
         .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
+        .stderr(server_log.reopen().unwrap())
         .spawn()
         .unwrap();
     let mut server = Server(server);
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
-        if let Ok(stream) = TcpStream::connect(address) {
-            stream
-                .set_read_timeout(Some(Duration::from_secs(2)))
-                .unwrap();
-            let mut reply = String::new();
-            BufReader::new(stream).read_line(&mut reply).unwrap();
-            assert!(reply.starts_with("220"), "{reply}");
+        let probe =
+            TcpStream::connect_timeout(&address, Duration::from_millis(200)).and_then(|stream| {
+                stream.set_read_timeout(Some(Duration::from_millis(200)))?;
+                let mut reply = String::new();
+                BufReader::new(stream).read_line(&mut reply)?;
+                if reply.starts_with("220") {
+                    Ok(())
+                } else {
+                    Err(std::io::Error::other(format!(
+                        "unexpected FTP greeting: {reply:?}"
+                    )))
+                }
+            });
+        if probe.is_ok() {
             break;
         }
-        assert!(
-            server.0.try_wait().unwrap().is_none(),
-            "server exited early"
-        );
-        assert!(Instant::now() < deadline, "listener did not start");
+        let status = server.0.try_wait().unwrap();
+        if status.is_some() || Instant::now() >= deadline {
+            let log = std::fs::read_to_string(server_log.path()).unwrap();
+            panic!("FTP listener did not become ready; status={status:?}, probe={probe:?}\n{log}");
+        }
+        // A successful TCP connection alone does not establish readiness. Retry
+        // resets and incomplete greetings as well, while detecting early exits.
         std::thread::sleep(Duration::from_millis(20));
     }
 }
