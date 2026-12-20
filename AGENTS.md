@@ -63,6 +63,15 @@
   with `--dry-run`, then verify the new version is
   available on crates.io. Do not treat the GitHub release as complete until
   the crates.io publication has been checked.
+- Finish every unFTP release by publishing the documentation to Netlify with
+  `make site` from up-to-date `master`. First wait for the GitHub release
+  workflow to succeed and verify that all expected release binaries and
+  checksums are attached and their download links work. Do not publish docs
+  pointing to new binaries before those assets are available.
+- After verifying the assets, update versioned installation download links
+  to the new release, commit and push the documentation changes, then run
+  `make site`. Verify that `https://unftp.rs` serves the updated documentation
+  and download links before declaring the documentation release complete.
 - End each release handoff with a ready-to-post Telegram channel announcement.
   Summarize the main user-facing changes and link the GitHub release and
   crates.io package. Draft the text for the maintainer; do not post it unless
