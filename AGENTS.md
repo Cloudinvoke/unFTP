@@ -48,13 +48,13 @@
 - Use the imperative mood in the subject line
 - Wrap the body at 72 characters
 - Use the body to explain what and why and context vs. how
-- Write thoughtful commit messages like David Tolnay
 - Write for the next person reading git log: A good commit title should let you scan history quickly without needing to run git show for every minor bump
-- Don't add attribution to AI engines
+- Don't add attribution (co-author) for AI generated code
 
 ## Pull requests
 
-- Don't add attribution to AI engines
+- Don't add attribution (co-author) for AI generated code
+- When you've pushed code and the pipeline fails and you're fixing it, prefer amending the last commit rather than making a new one.
 
 ## Changelogs and release notes
 
