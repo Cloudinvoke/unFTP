@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1796743454";
+        var DOCTAVE_TIMESTAMP = "1797729227";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -98,13 +98,22 @@
         <li><a href="/server/cloud-storage">Cloud Storage</a></li>
         
     
-        <li><a href="/server/jsonconfig">Per User Config</a></li>
+        <li><a href="/server/jsonconfig">Authentication and account settings</a></li>
         
     
-        <li><a href="/server/rest">REST auth</a></li>
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
         
     
-        <li><a href="/server/http-usr">User config over HTTP</a></li>
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
         
     
         <li><a href="/server/pubsub">Pub/Sub</a></li>
@@ -151,6 +160,18 @@
 program arguments type the following:</p>
 <pre><code class="language-sh">unftp --help
 </code></pre>
+<p>Environment settings for optional capabilities require a binary built with the
+corresponding Cargo feature (PAM also requires Unix). unFTP checks these settings
+before parsing arguments or starting listeners and background services, and reports
+only variable names and required features, never their values. This also applies
+to <code>--help</code> and <code>--version</code> invocations.</p>
+<p>An explicitly set variable counts as configuration even when its value is empty
+or <code>false</code>. Unset the variable to remove configuration for an unavailable capability.
+For supported capabilities, normal parsing and validation still apply; in particular,
+LDAP's explicit <code>false</code> settings remain overrides and can conflict with directory
+reuse. Unrelated variables are ignored. Authentication and storage selectors retain
+their normal validation, and configuration for an available but unselected backend
+retains its existing behavior.</p>
 <p>To run passwordless unFTP with everything set to the defaults:</p>
 <pre><code class="language-sh">unftp --auth-type anonymous
 </code></pre>
@@ -183,7 +204,7 @@ to the server. Set <code>--active-passive-mode=active-and-passive</code> to also
 request active mode, where the server opens the data connection to the client.
 Use <code>active-only</code> to require active mode. The environment variable is
 <code>UNFTP_ACTIVE_PASSIVE_MODE</code>, and its default is <code>passive-only</code>.</p>
-<p>Now that we've covered starting unFTP, you may want to configure <a href="/server/jsonconfig">authentication</a>, <a href="/server/logging">logging</a>, or <a href="/server/cloud-storage">cloud storage</a>.</p>
+<p>Now that we've covered starting unFTP, you may want to configure <a href="/server/jsonconfig">Authentication and account settings</a>, <a href="/server/logging">logging</a>, or <a href="/server/cloud-storage">cloud storage</a>.</p>
 
             </div>
             <div class='sidebar-right'>
@@ -210,11 +231,11 @@ Use <code>active-only</code> to require active mode. The environment variable is
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
 
     
 </body>

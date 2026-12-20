@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
 
-    <title>REST auth</title>
+    <title>REST authentication</title>
     <meta name="description" content="Documentation for unFTP">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1796743454";
+        var DOCTAVE_TIMESTAMP = "1797729227";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -98,13 +98,22 @@
         <li><a href="/server/cloud-storage">Cloud Storage</a></li>
         
     
-        <li><a href="/server/jsonconfig">Per User Config</a></li>
+        <li><a href="/server/jsonconfig">Authentication and account settings</a></li>
         
     
-        <li><a class="active" href="/server/rest">REST auth</a></li>
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
         
     
-        <li><a href="/server/http-usr">User config over HTTP</a></li>
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a class="active" href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
         
     
         <li><a href="/server/pubsub">Pub/Sub</a></li>
@@ -146,44 +155,38 @@
 
             </div>
             <div class='doctave-content'>
-                <p>This page explains how to configure unFTP to authenticate users via HTTP REST API calls, allowing you to integrate with your own authentication service.</p>
-<p>There are multiple ways to externalize authentication, rather than <a href="/server/jsonconfig">local JSON authentication</a>.
-This page explains how to use the REST authenticator.
-With the REST method, you provide your own HTTP endpoint.
-You can use any method like GET or POST, and you can customize unFTP to support your API.</p>
-<h2 id="set-up">Set up</h2>
-<p>Example:</p>
+                <p>Use an HTTP API to check FTP usernames and passwords. Configure the request body and the response that indicates a successful login.</p>
+<p>This method requires <code>auth_rest</code>, enabled in default builds. Have an API endpoint
+ready, then configure unFTP:</p>
 <pre><code class="language-sh">unftp \
-    --auth-type rest \
-    --auth-rest-method POST \
-    --auth-rest-url http://localhost:5000/v1/ftp-auth \
-    --auth-rest-body '{"username":"{USER}","password":"{PASS}"}' \
-    --auth-rest-selector /status \
-    --auth-rest-regex successful
+  --auth-type rest \
+  --auth-rest-method POST \
+  --auth-rest-url http://localhost:5000/v1/ftp-auth \
+  --auth-rest-body '{"username":"{USER}","password":"{PASS}"}' \
+  --auth-rest-selector /status \
+  --auth-rest-regex '^"successful"$'
 </code></pre>
-<p>Let's say, a user <code>alice</code> logs in on the unFTP server.
-With the above configuration unFTP will build an HTTP POST authentication request for http://localhost:5000/v1/ftp-auth
-It will replace the placeholders <code>{USER}</code>, and <code>{PASS}</code> with the given FTP username and password:</p>
+<p>For <code>alice</code> with password <code>abc1234</code>, unFTP sends this POST body:</p>
 <pre><code class="language-json">{"username":"alice","password":"abc1234"}
 </code></pre>
-<p>And, if the login was successful, the server should respond with something like:</p>
-<pre><code class="language-json">{"message":"User logged in.","status":"successful"}
+<p>The API should return a JSON response such as:</p>
+<pre><code class="language-json">{"status":"successful"}
 </code></pre>
-<p>The REST authenticator uses the <code>/status</code> JSON pointer, and matches it to <code>"successful"</code>.</p>
-<p>Aside from the placeholders <code>{USER}</code> and <code>{PASS}</code> you can use <code>{IP}</code>.
-That will add the source IP address of the connected client.
-That is in case if you want to perform client-IP whitelisting, next to regular username and password.</p>
-<p>Now that we've covered REST authentication, you may want to explore <a href="/server/http-usr">user configuration over HTTP</a> or return to <a href="/server/jsonconfig">JSON-based configuration</a>.</p>
+<p>The <code>/status</code> JSON pointer selects the response value. The regex matches its
+JSON representation, including the quotes around a string. This example accepts
+only <code>"successful"</code>; return another value, such as <code>"denied"</code>, to reject credentials.
+The configured body match determines success, not the HTTP status alone.</p>
+<p>Use <code>{IP}</code> to include the client’s source IP address in the request.
+Use HTTPS for a remote API and <a href="/server/ftps">FTPS</a> to protect client connections;
+the loopback HTTP endpoint above is for local use.</p>
+<p>For storage roots and permissions, configure <a href="/server/http-usr">Account settings over HTTP</a>
+or <a href="/server/jsonfile#account-settings">JSON account settings</a>.</p>
 
             </div>
             <div class='sidebar-right'>
                 <div class='page-nav' id='page-nav'>
                     <p class='page-nav-header'>On this page</p>
                     <ul>
-                        
-                        <li class='page-nav-level-2'>
-                            <a href='#set-up'>Set up</a>
-                        </li>
                         
                     </ul>
                 </div>
@@ -204,11 +207,11 @@ That is in case if you want to perform client-IP whitelisting, next to regular u
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
 
     
 </body>

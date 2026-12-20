@@ -1,0 +1,399 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+
+    <title>LDAP authentication and account settings</title>
+    <meta name="description" content="Documentation for unFTP">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
+        media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
+        media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
+        media="screen" />
+
+    <script>
+        var DOCTAVE_TIMESTAMP = "1797729227";
+        var BASE_PATH = "/";
+        var color = localStorage.getItem('doctave-color')
+
+        if (color === 'dark') {
+            document.getElementsByTagName('html')[0].classList.remove('light');
+            document.getElementsByTagName('html')[0].classList.add('dark');
+        } else {
+            document.getElementsByTagName('html')[0].classList.remove('dark');
+            document.getElementsByTagName('html')[0].classList.add('light');
+        }
+    </script>
+
+    
+</head>
+
+<body>
+    <label for='menu-toggle-switch' class='menu-toggle-button'>
+        ☰
+    </label>
+    <input type="checkbox" id="menu-toggle-switch" value='0' />
+    <div class='page'>
+        <div class='header'>
+            <div class='logo'>
+                
+                <a href="/">
+                    <img src="/assets/logo.png" alt='unFTP logo'></img>
+                </a>
+                
+                <h2 class='project-name'>
+                    <a href="/">
+                        unFTP
+                    </a>
+                </h2>
+            </div>
+            <div class='search'>
+                <form id='search-form'>
+    <input type='text' id='search-box' autocomplete="off" placeholder="Search..."></input>
+    <span class='search-icon'>S</span>
+    <ul id='search-results'></ul>
+</form>
+
+            </div>
+            <div class='header-dummy-right'>
+            </div>
+        </div>
+        <div class='container'>
+            <div class='sidebar-left'>
+                <nav class='site-nav'>
+    <ul>
+        
+            <li><a href="/libunftp">The Library</a></li>
+            
+        
+            <li><a href="/server">The Server</a></li>
+            
+                <ul>
+    
+        <li><a href="/server/installation">Installation</a></li>
+        
+    
+        <li><a href="/server/starting">unFTP Up</a></li>
+        
+    
+        <li><a href="/server/logging">Logging</a></li>
+        
+    
+        <li><a href="/server/monitoring">Monitoring</a></li>
+        
+    
+        <li><a href="/server/ftps">Enabling TLS</a></li>
+        
+    
+        <li><a href="/server/cloud-storage">Cloud Storage</a></li>
+        
+    
+        <li><a href="/server/jsonconfig">Authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a class="active" href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
+        
+    
+        <li><a href="/server/pubsub">Pub/Sub</a></li>
+        
+    
+        <li><a href="/server/anti-brute">Anti password guessing</a></li>
+        
+    
+        <li><a href="/server/proxy-protocol">Proxy Protocol</a></li>
+        
+    
+        <li><a href="/server/docker">Docker</a></li>
+        
+    
+        <li><a href="/server/tokio-console">Enabling tokio-console</a></li>
+        
+    
+</ul>
+
+            
+        
+            <li><a href="/support">Support</a></li>
+            
+        
+            <li><a href="/licensing">Licensing</a></li>
+            
+        
+    </ul>
+    <span id='light-dark-mode-switch'>
+        <svg xmlns="http://www.w3.org/2000/svg" id="dark-mode-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+        </svg>
+
+        <svg xmlns="http://www.w3.org/2000/svg" id="light-mode-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+        </svg>
+    </span>
+</nav>
+
+            </div>
+            <div class='doctave-content'>
+                <p>LDAP can check passwords, supply account settings, or do both. Select
+<code>--auth-type ldap</code> for authentication and <code>--usr-ldap</code> for account settings.
+Use one directory through explicit reuse, or configure a directory for each role.</p>
+<h2 id="one-directory-for-both-roles">One directory for both roles</h2>
+<p>Before starting, have your directory endpoint, search base, and read-only reader
+credentials ready. Obtain its CA certificate if it uses a private CA, and FTP
+server certificates for the client connection. The example assumes these files
+and <code>/srv/ftp</code> already exist; omit <code>--auth-ldap-ca-file</code> when system roots suffice.</p>
+<pre><code class="language-sh">export UNFTP_AUTH_LDAP_BIND_PASSWORD_FILE=/run/secrets/ldap-reader-password
+unftp \
+  --auth-type ldap \
+  --auth-ldap-url ldaps://ldap.example.org \
+  --auth-ldap-base-dn 'ou=people,dc=example,dc=org' \
+  --auth-ldap-bind-dn 'cn=ftp-reader,dc=example,dc=org' \
+  --auth-ldap-ca-file directory-ca.pem \
+  --auth-ldap-eligibility-filter '(&amp;(objectClass=person)(description=ftp-enabled))' \
+  --usr-ldap --usr-ldap-use-auth-settings \
+  --usr-ldap-root-attribute homeDirectory \
+  --root-dir /srv/ftp \
+  --ftps-certs-file server.pem --ftps-key-file server.key \
+  --ftps-required-on-control-channel all --ftps-required-on-data-channel all
+</code></pre>
+<p>Reuse applies the authentication directory’s settings and shares its limit on
+concurrent operations. It requires <strong>both</strong> <code>--auth-type ldap</code> and <code>--usr-ldap</code>.</p>
+<p>All explicit user-directory settings conflict with reuse, whether supplied on
+the command line or through environment variables, even when equal to defaults.
+For example, unset <code>UNFTP_USR_LDAP_URL</code> before selecting reuse. unFTP does not
+ignore overrides or merge individual fields. <code>--usr-ldap-root-attribute</code> remains
+valid because it controls storage mapping, not directory configuration.</p>
+<p>Authentication searches with the service account, requires exactly one eligible
+entry, then binds separately with the user's password. Empty user passwords
+are rejected.</p>
+<h2 id="account-lookup-and-storage-roots">Account lookup and storage roots</h2>
+<p>LDAP account settings use unFTP's default file-operation permissions. Without
+<code>--usr-ldap-root-attribute</code>, all eligible users <strong>share the configured storage
+root</strong>; LDAP does not automatically isolate users into separate directories.</p>
+<p>Root mapping is optional, but once selected, its attribute becomes mandatory
+for every account. <code>alice</code> or <code>/alice</code> means <code>alice</code> within the backend root
+(for example <code>/srv/ftp/alice</code>), not an absolute host filesystem path. Empty,
+missing, binary, multivalued, parent-traversing, Windows-style, and malformed
+values reject login. This avoids interpreting an OS home as an FTP storage
+path. Use JSON or HTTP settings if directory homes do not match your storage
+layout or you need per-user permissions.</p>
+<p>Each role's eligibility filter restricts which entries can authenticate or
+supply account settings. Both steps must succeed. There is no universal LDAP
+enabled-account attribute: configure filters for your directory. Direct
+<code>memberOf</code> filters depend on its schema; nested and AD primary groups are not
+resolved automatically. OpenLDAP tests do not prove full Active Directory
+policy compatibility.</p>
+<h2 id="separate-ldap-directories">Separate LDAP directories</h2>
+<pre><code class="language-sh">export UNFTP_AUTH_LDAP_BIND_PASSWORD_FILE=/run/secrets/auth-reader-password
+export UNFTP_USR_LDAP_BIND_PASSWORD_FILE=/run/secrets/account-reader-password
+unftp \
+  --auth-type ldap \
+  --auth-ldap-url ldaps://identity.example.org \
+  --auth-ldap-base-dn 'ou=staff,dc=identity,dc=org' \
+  --auth-ldap-bind-dn 'cn=auth-reader,dc=identity,dc=org' \
+  --auth-ldap-username-attribute sAMAccountName \
+  --auth-ldap-eligibility-filter '(&amp;(objectClass=person)(description=ftp-enabled))' \
+  --auth-ldap-ca-file identity-ca.pem \
+  --usr-ldap \
+  --usr-ldap-url ldaps://accounts.example.org \
+  --usr-ldap-base-dn 'ou=ftp,dc=accounts,dc=org' \
+  --usr-ldap-bind-dn 'cn=account-reader,dc=accounts,dc=org' \
+  --usr-ldap-username-attribute uid \
+  --usr-ldap-eligibility-filter '(&amp;(objectClass=person)(description=storage-enabled))' \
+  --usr-ldap-ca-file accounts-ca.pem \
+  --usr-ldap-root-attribute homeDirectory \
+  --root-dir /srv/ftp \
+  --ftps-certs-file server.pem --ftps-key-file server.key \
+  --ftps-required-on-control-channel all --ftps-required-on-data-channel all
+</code></pre>
+<p>Without reuse, lookup requires its own URL, search base, and service credentials
+or explicit anonymous search. Each directory has independent trust, search
+policy, deadlines, entry limits, and concurrency budget, even if both URLs are
+the same. Incomplete lookup configuration fails startup rather than borrowing
+values from authentication.</p>
+<h3 id="matching-usernames-between-directories">Matching usernames between directories</h3>
+<p>In this example, authentication returns the canonical <code>sAMAccountName</code> value,
+and the account-settings directory searches its <code>uid</code> attribute for that value.
+It receives the username returned by the authenticator, which may differ from
+the spelling submitted by the FTP client.
+Different attribute names are supported, but their values must identify the
+same user. unFTP does not strip domains, translate aliases, change case, or
+perform other implicit identity transformations between providers.</p>
+<h2 id="pair-ldap-settings-with-another-authenticator">Pair LDAP settings with another authenticator</h2>
+<p>LDAP can supply account settings when another method checks passwords. Create
+<code>credentials.json</code> using the <a href="/server/jsonfile">JSON authentication and account settings</a>
+guide, then configure LDAP independently:</p>
+<pre><code class="language-sh">export UNFTP_USR_LDAP_BIND_PASSWORD_FILE=/run/secrets/account-reader-password
+unftp \
+  --auth-type json --auth-json-path credentials.json \
+  --usr-ldap \
+  --usr-ldap-url ldaps://accounts.example.org \
+  --usr-ldap-base-dn 'ou=ftp,dc=accounts,dc=org' \
+  --usr-ldap-bind-dn 'cn=account-reader,dc=accounts,dc=org' \
+  --usr-ldap-ca-file accounts-ca.pem \
+  --usr-ldap-root-attribute homeDirectory \
+  --root-dir /srv/ftp \
+  --ftps-certs-file server.pem --ftps-key-file server.key \
+  --ftps-required-on-control-channel all --ftps-required-on-data-channel all
+</code></pre>
+<p>This pairing needs <code>auth_jsonfile,usr_ldap</code>; it does not need <code>auth_ldap</code>. Reuse
+is invalid with a non-LDAP authenticator. LDAP account settings cannot be
+selected alongside JSON or HTTP account settings.</p>
+<h2 id="connection-settings-and-credentials">Connection settings and credentials</h2>
+<p>Use <code>ldap://</code> for mandatory StartTLS or <code>ldaps://</code> for immediate TLS; neither
+falls back to plaintext. Each directory trusts system roots by default. Add
+private CAs with its <code>*-ca-file</code> option, or combine that with its
+<code>*-no-system-roots</code> flag to trust only the supplied CA. LDAP TLS protects the
+directory hop; configure FTPS to protect FTP credentials and data too.</p>
+<p>For each independent directory, supply a bind DN and exactly one password
+source, or explicitly enable its <code>*-anonymous-search</code> flag. Password sources
+are the password option/environment variable or a UTF-8 password file. File
+and direct sources conflict, including when selected through environment
+variables. Anonymous search conflicts with both sources and the bind DN.</p>
+<p>Prefer a mounted Docker/Kubernetes secret file or environment variable over
+command-line passwords visible in process listings. Files are read once at
+startup; one trailing LF or CRLF is removed, and other whitespace is preserved.
+Unreadable, empty, or invalid UTF-8 files fail startup. Restart after rotating
+the file. Help hides password environment values; errors omit raw LDAP
+diagnostics and credentials.</p>
+<h2 id="options-and-environment-variables">Options and environment variables</h2>
+<p><code>unftp --help</code> groups authentication-directory, user-directory, and advanced
+settings. Every setting below has <strong>both</strong> prefixes: for example,
+<code>--auth-ldap-url</code> / <code>UNFTP_AUTH_LDAP_URL</code> and
+<code>--usr-ldap-url</code> / <code>UNFTP_USR_LDAP_URL</code>. Form environment names by uppercasing,
+replacing hyphens with underscores, and adding <code>UNFTP_</code>.</p>
+<table><thead><tr><th>Suffix after <code>--auth-ldap-</code> or <code>--usr-ldap-</code></th><th>Purpose / default</th></tr></thead><tbody>
+<tr><td><code>url</code></td><td>Required host URL; <code>ldap://</code> or <code>ldaps://</code></td></tr>
+<tr><td><code>base-dn</code></td><td>Required search base DN</td></tr>
+<tr><td><code>bind-dn</code></td><td>Service account DN; requires exactly one password source</td></tr>
+<tr><td><code>bind-password</code></td><td>Service password; prefer environment or file</td></tr>
+<tr><td><code>bind-password-file</code></td><td>UTF-8 password file read at startup; conflicts with direct password</td></tr>
+<tr><td><code>anonymous-search</code></td><td>Explicitly search without a service account; off by default</td></tr>
+<tr><td><code>username-attribute</code></td><td>Authentication: canonical username; lookup: attribute matched to the principal; <code>uid</code></td></tr>
+<tr><td><code>eligibility-filter</code></td><td>Only matching entries authenticate/supply settings; <code>(objectClass=person)</code></td></tr>
+<tr><td><code>search-scope</code></td><td><code>base</code>, <code>one-level</code>, or <code>subtree</code> (default)</td></tr>
+<tr><td><code>ca-file</code></td><td>Additional PEM CA certificates</td></tr>
+<tr><td><code>no-system-roots</code></td><td>Trust only the supplied CA file; off by default</td></tr>
+<tr><td><code>connect-timeout</code></td><td>Connection/TLS timeout in seconds; <code>5</code></td></tr>
+<tr><td><code>operation-timeout</code></td><td>Whole operation including queuing in seconds; <code>15</code></td></tr>
+<tr><td><code>max-concurrent-operations</code></td><td>Per-directory operation budget; <code>32</code>; shared only on explicit reuse</td></tr>
+<tr><td><code>max-entry-bytes</code></td><td>Accepted entry data bytes; <code>65536</code> (not a wire-frame allocation limit)</td></tr>
+</tbody></table>
+<p><code>--usr-ldap</code>, <code>--usr-ldap-use-auth-settings</code>, and
+<code>--usr-ldap-root-attribute</code> use <code>UNFTP_USR_LDAP</code>,
+<code>UNFTP_USR_LDAP_USE_AUTH_SETTINGS</code>, and <code>UNFTP_USR_LDAP_ROOT_ATTRIBUTE</code>.
+Set boolean environment switches to <code>true</code> to enable them. Reuse is off by
+default. Root mapping has no default.</p>
+<p>Explicit directory settings without their corresponding role are rejected.</p>
+<h2 id="optional-builds">Optional builds</h2>
+<p>The <code>auth_ldap</code> and <code>usr_ldap</code> features are independent and enabled in default,
+GNU, MUSL, and Docker builds. For a selective build, run one of these commands:</p>
+<pre><code class="language-sh"># LDAP authentication only
+cargo build --no-default-features --features auth_ldap
+# JSON authentication with LDAP account settings
+cargo build --no-default-features --features auth_jsonfile,usr_ldap
+# Both LDAP roles
+cargo build --no-default-features --features auth_ldap,usr_ldap
+</code></pre>
+<p>Builds without <code>auth_ldap</code> reject LDAP authentication and reuse; builds without
+<code>usr_ldap</code> reject LDAP account settings and reuse. The Tokio/Rustls client needs
+no dynamically linked libldap or SASL library. See
+<a href="https://github.com/Cloudinvoke/unFTP#selective-compiling">selective compiling</a>
+for other build choices. Directory/client interoperability checks are described
+in the <a href="https://github.com/Cloudinvoke/unFTP/blob/master/tests/e2e/README.md">integration-test guide</a>.</p>
+<h2 id="next-steps">Next steps</h2>
+<p>With LDAP configured, use <a href="/server/http-usr">Account settings over HTTP</a> for
+finer-grained permissions, or set up <a href="/server/logging">logging</a> to troubleshoot logins.</p>
+
+            </div>
+            <div class='sidebar-right'>
+                <div class='page-nav' id='page-nav'>
+                    <p class='page-nav-header'>On this page</p>
+                    <ul>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#one-directory-for-both-roles'>One directory for both roles</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#account-lookup-and-storage-roots'>Account lookup and storage roots</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#separate-ldap-directories'>Separate LDAP directories</a>
+                        </li>
+                        
+                        <li class='page-nav-level-3'>
+                            <a href='#matching-usernames-between-directories'>Matching usernames between directories</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#pair-ldap-settings-with-another-authenticator'>Pair LDAP settings with another authenticator</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#connection-settings-and-credentials'>Connection settings and credentials</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#options-and-environment-variables'>Options and environment variables</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#optional-builds'>Optional builds</a>
+                        </li>
+                        
+                        <li class='page-nav-level-2'>
+                            <a href='#next-steps'>Next steps</a>
+                        </li>
+                        
+                    </ul>
+                </div>
+            </div>
+            <div class='wave-container'>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+                    <path fill-opacity="0.35"
+                        d="M0,192L60,213.3C120,235,240,277,360,277.3C480,277,600,235,720,192C840,149,960,107,1080,122.7C1200,139,1320,213,1380,250.7L1440,288L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z">
+                    </path>
+                    <path fill-opacity="0.5"
+                        d="M0,160L60,181.3C120,203,240,245,360,229.3C480,213,600,139,720,138.7C840,139,960,213,1080,229.3C1200,245,1320,203,1380,181.3L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z">
+                    </path>
+                    <path fill-opacity="0.2"
+                        d="M0,224L60,197.3C120,171,240,117,360,117.3C480,117,600,171,720,186.7C840,203,960,181,1080,186.7C1200,192,1320,224,1380,240L1440,256L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z">
+                    </path>
+                </svg>
+                <p>Powered by <a href='https://cli.doctave.com' target='_blank'>Doctave</a></p>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
+
+    
+</body>
+
+</html>

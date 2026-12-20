@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1796743454";
+        var DOCTAVE_TIMESTAMP = "1797729227";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -98,13 +98,22 @@
         <li><a href="/server/cloud-storage">Cloud Storage</a></li>
         
     
-        <li><a href="/server/jsonconfig">Per User Config</a></li>
+        <li><a href="/server/jsonconfig">Authentication and account settings</a></li>
         
     
-        <li><a href="/server/rest">REST auth</a></li>
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
         
     
-        <li><a href="/server/http-usr">User config over HTTP</a></li>
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
         
     
         <li><a href="/server/pubsub">Pub/Sub</a></li>
@@ -160,19 +169,19 @@
 <p>Check the assets for the release you are using; older releases do not include the Linux ARM64 binary.</p>
 <h3 id="to-install-with-curl:">To install with Curl:</h3>
 <p>Linux (static, no PAM):</p>
-<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.16.0/unftp_x86_64-unknown-linux-musl \
+<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.19.0/unftp_x86_64-unknown-linux-musl \
   | sudo tee /usr/local/bin/unftp &gt; /dev/null &amp;&amp; sudo chmod +x /usr/local/bin/unftp
 </code></pre>
 <p>Linux (dynamic with PAM support):</p>
-<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.16.0/unftp_x86_64-unknown-linux-gnu \
+<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.19.0/unftp_x86_64-unknown-linux-gnu \
   | sudo tee /usr/local/bin/unftp &gt; /dev/null &amp;&amp; sudo chmod +x /usr/local/bin/unftp
 </code></pre>
 <p>macOS Intel:</p>
-<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.16.0/unftp_x86_64-apple-darwin \
+<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.19.0/unftp_x86_64-apple-darwin \
   | sudo tee /usr/local/bin/unftp &gt; /dev/null &amp;&amp; sudo chmod +x /usr/local/bin/unftp
 </code></pre>
 <p>macOS ARM:</p>
-<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.16.0/unftp_aarch64-apple-darwin \
+<pre><code class="language-sh">curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.19.0/unftp_aarch64-apple-darwin \
   | sudo tee /usr/local/bin/unftp &gt; /dev/null &amp;&amp; sudo chmod +x /usr/local/bin/unftp
 </code></pre>
 <h3 id="to-install-using-package-repositories">To install using package repositories</h3>
@@ -186,12 +195,37 @@
 <pre><code class="language-sh">nix-shell -p uradvd
 </code></pre>
 <h2 id="from-source">From Source</h2>
-<p>You'll need <a href="https://rust-lang.org">Rust</a> 1.67.1 (including <code>cargo</code>) or higher to build unFTP. Then:</p>
-<pre><code class="language-sh">cargo install unftp
+<p>You'll need <a href="https://rust-lang.org">Rust</a> 1.95 (including <code>cargo</code>) or higher to build unFTP.
+The default OpenDAL storage dependencies require this minimum; CI checks both
+default and all-feature builds with Rust 1.95. Then:</p>
+<pre><code class="language-sh">cargo install --locked unftp
 </code></pre>
-<p>and find unftp in <code>~/.cargo/bin/unftp</code>. You may want to add <code>~/.cargo/bin</code> to your PATH if you haven't done so. The
+<p>The <code>--locked</code> option uses the dependency versions verified by the minimum-Rust CI check.</p>
+<p>Find unftp in <code>~/.cargo/bin/unftp</code>. You may want to add <code>~/.cargo/bin</code> to your PATH if you haven't done so. The
 above
 merely creates the binary there, it won't start it as a service at the moment.</p>
+<h3 id="compile-with-extra-site-commands">Compile with extra SITE commands</h3>
+<p>Additional SITE commands are optional Cargo features and are disabled by default.
+You can enable either command independently or build with both:</p>
+<table><thead><tr><th>Feature</th><th>Command</th><th>Extension crate</th></tr></thead><tbody>
+<tr><td><code>site_hash</code></td><td><code>SITE HASH</code> computes file checksums.</td><td><a href="https://crates.io/crates/unftp-site-hash">unftp-site-hash</a></td></tr>
+<tr><td><code>site_mime_type</code></td><td><code>SITE MIME-TYPE</code> identifies a file's MIME type.</td><td><a href="https://crates.io/crates/unftp-site-mime-type">unftp-site-mime-type</a></td></tr>
+</tbody></table>
+<p>From the root of an unFTP source checkout, compile a release binary with both commands:</p>
+<pre><code class="language-sh">cargo build --release --features site_hash,site_mime_type
+</code></pre>
+<p>The binary is written to <code>target/release/unftp</code> (<code>target/release/unftp.exe</code> on Windows).
+To enable just one command, pass only its feature name, for example:</p>
+<pre><code class="language-sh">cargo build --release --features site_hash
+</code></pre>
+<p>These builds retain the default authentication and storage features. The selected
+SITE commands are registered automatically; no additional server configuration is needed.
+After starting the binary and logging in with an FTP client, try:</p>
+<pre><code class="language-text">SITE HASH /example.txt
+SITE MIME-TYPE /example.txt
+</code></pre>
+<p>Use an existing file path accessible to your FTP user. For command usage, send
+<code>HELP SITE HASH</code> or <code>HELP SITE MIME-TYPE</code> from your client's FTP command interface.</p>
 <h2 id="docker-images">Docker Images</h2>
 <p>See <a href="/server/docker">the Docker section</a></p>
 <p>Now that we've covered installation, let's proceed to <a href="/server/starting">starting unFTP</a>.</p>
@@ -230,6 +264,10 @@ merely creates the binary there, it won't start it as a service at the moment.</
                             <a href='#from-source'>From Source</a>
                         </li>
                         
+                        <li class='page-nav-level-3'>
+                            <a href='#compile-with-extra-site-commands'>Compile with extra SITE commands</a>
+                        </li>
+                        
                         <li class='page-nav-level-2'>
                             <a href='#docker-images'>Docker Images</a>
                         </li>
@@ -253,11 +291,11 @@ merely creates the binary there, it won't start it as a service at the moment.</
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
 
     
 </body>

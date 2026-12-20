@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
 
-    <title>Per User Config</title>
+    <title>Authentication and account settings</title>
     <meta name="description" content="Documentation for unFTP">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1796743454";
+        var DOCTAVE_TIMESTAMP = "1797729227";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -98,13 +98,22 @@
         <li><a href="/server/cloud-storage">Cloud Storage</a></li>
         
     
-        <li><a class="active" href="/server/jsonconfig">Per User Config</a></li>
+        <li><a class="active" href="/server/jsonconfig">Authentication and account settings</a></li>
         
     
-        <li><a href="/server/rest">REST auth</a></li>
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
         
     
-        <li><a href="/server/http-usr">User config over HTTP</a></li>
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
         
     
         <li><a href="/server/pubsub">Pub/Sub</a></li>
@@ -146,120 +155,63 @@
 
             </div>
             <div class='doctave-content'>
-                <p>This page explains how to configure per-user settings in unFTP using JSON files, including authentication credentials, user permissions, home directories, and client certificate requirements.</p>
-<h2 id="authentication-setup">Authentication setup</h2>
-<p>Create a credentials file (e.g. credentials.json):</p>
-<pre><code class="language-json">[
-  {
-    "username": "alice",
-    "password": "12345678"
-  },
-  {
-    "username": "bob",
-    "password": "secret"
-  }
-]
-</code></pre>
-<pre><code class="language-sh">unftp \
-    --auth-type=json \
-    --auth-json-path=credentials.json
-</code></pre>
-<h2 id="generating-secure-passwords">Generating secure passwords</h2>
-<p>We provide a tool that generates a secure password for you. Its container is
-still published under the former Docker Hub namespace; there is no
-<code>cloudinvoke/unftp-key-generator</code> image yet.</p>
-<p>Generating a secure password is as simple as this:</p>
-<pre><code class="language-shell">➜ docker run -ti bolcom/unftp-key-generator -u
-
-Enter username or press ENTER to finish: hannes
-Enter password or press ENTER to generate one:
-Generated password: 4?KH[FN=W@bztq%[
-[
-  {
-    "username": "hannes",
-    "pbkdf2_salt": "+uhutJYSS7Y=",
-    "pbkdf2_key": "sXdS1w0cH+bsNLKwW/Mek0hGXoJr+hrBJ1AjkubePiM=",
-    "pbkdf2_iter": 500000
-  }
-]
-</code></pre>
-<p>Then add it to the JSON credentials file. Notice the use of the <code>pbkdf2_salt</code>, <code>pbkdf2_key</code> and <code>pbkdf2_iter</code> fields 
-instead of the <code>password</code> field.</p>
-<pre><code class="language-json">[
-  {
-    "username": "alice",
-    "password": "12345678"
-  },
-  {
-    "username": "bob",
-    "password": "secret"
-  },
-  {
-    "username": "carol",
-    "pbkdf2_salt": "Hp1WZRnzOUM=",
-    "pbkdf2_key": "BOipkps/qYxlMLiuFcRjYUKivclvVXsc8f0T2pIvG6U=",
-    "pbkdf2_iter": 500000
-  }
-]
-</code></pre>
-<p>For more advanced usage see the documentation of the <a href="https://docs.rs/unftp-auth-jsonfile/0.2.1/unftp_auth_jsonfile">unftp_auth_jsonfile</a>
-crate. The key generator tool also have advanced options that you can see by running the container with the <code>-h</code> option i.e.</p>
-<pre><code class="language-shell">docker run -ti bolcom/unftp-key-generator -h
-</code></pre>
-<h2 id="per-user-settings">Per-User Settings</h2>
-<p>To do per-user settings you can expand the above-mentioned JSON file to also include some per user settings:</p>
-<pre><code class="language-json">[
-  {
-    "username": "alice",
-    "password": "12345678",
-    "vfs_perms": ["-mkdir","-rmdir","-del","-ren", "-md5"],
-    "root": "alice",
-    "account_enabled": true
-  },
-  {
-    "username": "bob",
-    "password": "secret",
-    "client_cert": {
-      "allowed_cn": "bob-the-builder"
-    }
-  },
-  {
-    "username": "vincent",
-    "root": "vincent",
-    "vfs_perms": ["none", "+put", "+md5"],
-    "client_cert": {}
-  }  
-]
-</code></pre>
-<p>And let unFTP point to it:</p>
-<pre><code class="language-sh">unftp \
-    --auth-type=json \
-    --auth-json-path=users.json \
-    --usr-json-path=users.json \
-    ...
-</code></pre>
-<p>In the above configuration we use:</p>
+                
+<p>unFTP checks who a user is, then loads their account settings. You can use different sources for these two steps—for example, LDAP for passwords and JSON for storage roots and permissions.</p>
+<p>The first step uses an authenticator; the second uses a <strong>user-detail provider</strong>,
+the technical term for an account-settings source. Both steps must succeed:
+a missing or disabled account in the selected source rejects login even with
+valid credentials. Usernames in both sources must match the identity returned
+by the authenticator.</p>
+<h2 id="choose-how-to-authenticate">Choose how to authenticate</h2>
+<p>Select the credential method with <code>--auth-type</code>.</p>
+<table><thead><tr><th>Method</th><th>Selection</th><th>Required Rust feature</th><th>Guide</th></tr></thead><tbody>
+<tr><td>JSON credentials file</td><td><code>--auth-type json</code></td><td><code>auth_jsonfile</code></td><td><a href="/server/jsonfile">JSON authentication and account settings</a></td></tr>
+<tr><td>HTTP authentication API</td><td><code>--auth-type rest</code></td><td><code>auth_rest</code></td><td><a href="/server/rest">REST authentication</a></td></tr>
+<tr><td>LDAP directory</td><td><code>--auth-type ldap</code></td><td><code>auth_ldap</code></td><td><a href="/server/ldap">LDAP authentication and account settings</a></td></tr>
+<tr><td>Host PAM service</td><td><code>--auth-type pam</code></td><td><code>auth_pam</code> on supported Unix builds</td><td><a href="/server/pam">PAM authentication</a></td></tr>
+<tr><td>Anonymous access</td><td><code>--auth-type anonymous</code></td><td>Always available</td><td><a href="/server/starting">Starting unFTP</a></td></tr>
+</tbody></table>
+<p>Anonymous authentication accepts the supplied username and password without
+verifying identity. Select it only when you intend to offer anonymous access.
+Use <a href="/server/ftps">FTPS</a> to protect client credentials and data; encryption of an
+HTTP or LDAP backend connection protects a separate network hop.</p>
+<h2 id="choose-where-account-settings-come-from">Choose where account settings come from</h2>
+<p>Choose one source independently of <code>--auth-type</code>.</p>
+<table><thead><tr><th>Provider</th><th>Selection</th><th>Required Rust feature</th><th>Guide</th></tr></thead><tbody>
+<tr><td>Default account settings</td><td>No account-settings option</td><td>Always available</td><td>Defaults below</td></tr>
+<tr><td>Local JSON account file</td><td><code>--usr-json-path</code></td><td>Always available; does not require <code>auth_jsonfile</code></td><td><a href="/server/jsonfile#account-settings">JSON account settings</a></td></tr>
+<tr><td>HTTP account API</td><td><code>--usr-http-url</code></td><td><code>usr_rest</code></td><td><a href="/server/http-usr">Account settings over HTTP</a></td></tr>
+<tr><td>LDAP account settings</td><td><code>--usr-ldap</code></td><td><code>usr_ldap</code></td><td><a href="/server/ldap#account-lookup-and-storage-roots">LDAP account settings</a></td></tr>
+</tbody></table>
+<p>With no explicit provider, an authenticated account is enabled, has all unFTP
+file-operation permissions, and has no additional per-user root restriction.
+The configured storage backend root, the server process's access, and backend
+capabilities still bound what the session can do. Authentication can impose its
+own restrictions independently of these defaults.</p>
+<p>JSON and HTTP account settings support enabled status, a root within the storage
+backend, and file-operation permissions. LDAP lookup enforces the configured
+eligibility filter and can explicitly map a directory attribute to a storage
+root; it does not automatically translate directory groups into unFTP file
+permissions. Each method's guide describes its policy and defaults.</p>
+<h2 id="combine-methods">Combine methods</h2>
 <ul>
-<li><code>vfs_perms</code> - Specifies what permissions users can have. Alice cannot create directories, remove them, delete files nor 
-calculate the md5 of files. Bob can do everything while Vincent can only do uploads and calculate md5 files. Valid values
-here are "none", "all", "-mkdir, "-rmdir, "-del","-ren", "-md5", "-get", "-put", "-list", "+mkdir", "+rmdir", "+del", 
-"+ren", "+md5", "+get", "+put" and "+list".</li>
-<li><code>root</code> - Sets the home directory of the user relative to the storage back-end root. Alice can only see files inside 
-<code>$SB_ROOT/alice</code>, Bob can see all files and Vincent thinks <code>$SB_ROOT/vincent</code> is the FTP root similar to Alice.</li>
-<li><code>account_enabled</code> - Allows to disable the user's account completely</li>
-<li><code>client_cert</code> - Allows specifying whether a client certificate is required and how to handle it. Alice logs in with 
-normal user/password authentication. No client certificate needed. Bob needs to provide a valid client certificate 
-with common name (CN) containing, 'bob-the-builder' and also needs to provide a password. Vincent can do passwordless 
-login when providing a valid certificate.</li>
+<li><strong>JSON for both steps:</strong> use separate files or a combined file, selecting it
+with both <code>--auth-json-path</code> and <code>--usr-json-path</code>.</li>
+<li><strong>LDAP passwords with HTTP settings:</strong> keep directory credentials and manage
+FTP-specific roots and permissions through an API.</li>
+<li><strong>JSON passwords with LDAP settings:</strong> use local credentials and directory-managed
+account eligibility or storage roots.</li>
 </ul>
-<h2 id="compressing-configuration-files">Compressing configuration files</h2>
-<p>Since unFTP v0.14.0, the <code>auth-json-path</code> and <code>usr-json-path</code> also support JSON files that are compressed with gzip, or gzip+base64-encoded.</p>
-<p>This comes in handy when your storage is limited, and you have many users in your configuration.
-When running unFTP as a container in a <a href="https://kubernetes.io/">Kubernetes</a> Pod for example.
-In such a setup you may have your JSON credentials file mapped into your pod via a <a href="https://kubernetes.io/docs/concepts/configuration/configmap/">ConfigMap</a> or a <a href="https://kubernetes.io/docs/concepts/configuration/secret/">Secret</a>.
-The size of these resources is limited.
-By compressing the file you can grow to a larger number of users before you technically require an external database solution.</p>
-<p>Now that we've covered JSON-based user configuration, you may want to explore <a href="/server/rest">REST authentication</a> or <a href="/server/http-usr">user configuration over HTTP</a> for more dynamic setups.</p>
+<p>Account settings apply to each new session. JSON files are loaded at startup;
+restart after changing them. HTTP and LDAP settings are fetched at login.
+Changing a source does not alter existing sessions.</p>
+<h2 id="build-availability">Build availability</h2>
+<p>The feature names above are build-time choices, not runtime flags. Default builds
+include JSON, REST, and LDAP authentication and HTTP/LDAP account settings. PAM
+needs <code>auth_pam</code>. Check <code>unftp --help</code> or see
+<a href="https://github.com/Cloudinvoke/unFTP#selective-compiling">selective compiling</a>.</p>
+<p>With an authentication method chosen, follow its setup guide above, then
+configure <a href="/server/ftps">FTPS</a> to protect client connections.</p>
 
             </div>
             <div class='sidebar-right'>
@@ -268,19 +220,19 @@ By compressing the file you can grow to a larger number of users before you tech
                     <ul>
                         
                         <li class='page-nav-level-2'>
-                            <a href='#authentication-setup'>Authentication setup</a>
+                            <a href='#choose-how-to-authenticate'>Choose how to authenticate</a>
                         </li>
                         
                         <li class='page-nav-level-2'>
-                            <a href='#generating-secure-passwords'>Generating secure passwords</a>
+                            <a href='#choose-where-account-settings-come-from'>Choose where account settings come from</a>
                         </li>
                         
                         <li class='page-nav-level-2'>
-                            <a href='#per-user-settings'>Per-User Settings</a>
+                            <a href='#combine-methods'>Combine methods</a>
                         </li>
                         
                         <li class='page-nav-level-2'>
-                            <a href='#compressing-configuration-files'>Compressing configuration files</a>
+                            <a href='#build-availability'>Build availability</a>
                         </li>
                         
                     </ul>
@@ -302,11 +254,11 @@ By compressing the file you can grow to a larger number of users before you tech
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
 
     
 </body>

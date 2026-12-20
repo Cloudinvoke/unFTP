@@ -13,16 +13,16 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Sans+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/normalize.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/doctave-style.css?v=1797729227"
         media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1796743454" media="screen" />
-    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1796743454"
+    <link rel="stylesheet" type="text/css" href="/assets/katex.css?v=1797729227" media="screen" />
+    <link rel="stylesheet" type="text/css" href="/assets/prism-ghcolors.css?v=1797729227"
         media="screen" />
 
     <script>
-        var DOCTAVE_TIMESTAMP = "1796743454";
+        var DOCTAVE_TIMESTAMP = "1797729227";
         var BASE_PATH = "/";
         var color = localStorage.getItem('doctave-color')
 
@@ -98,13 +98,22 @@
         <li><a href="/server/cloud-storage">Cloud Storage</a></li>
         
     
-        <li><a href="/server/jsonconfig">Per User Config</a></li>
+        <li><a href="/server/jsonconfig">Authentication and account settings</a></li>
         
     
-        <li><a href="/server/rest">REST auth</a></li>
+        <li><a href="/server/jsonfile">JSON authentication and account settings</a></li>
         
     
-        <li><a href="/server/http-usr">User config over HTTP</a></li>
+        <li><a href="/server/pam">PAM Authentication</a></li>
+        
+    
+        <li><a href="/server/rest">REST authentication</a></li>
+        
+    
+        <li><a href="/server/ldap">LDAP authentication and account settings</a></li>
+        
+    
+        <li><a href="/server/http-usr">Account settings over HTTP</a></li>
         
     
         <li><a href="/server/pubsub">Pub/Sub</a></li>
@@ -157,6 +166,12 @@ interface. This is done by specifying an HTTP bind address with the <code>--bind
   --root-dir=/home/unftp/data
 </code></pre>
 <p>Your will have Prometheus metrics exposed on all IP addresses and port 8080 at endpoint <code>http://../metrics</code>. </p>
+<p>The endpoint includes an <code>unftp_build_info</code> gauge with a constant value of <code>1</code>.
+Its <code>version</code> label identifies the unFTP build (including a custom <code>BUILD_VERSION</code>,
+if supplied at build time), and <code>libunftp_version</code> identifies the bundled libunftp
+version. For example:</p>
+<pre><code class="language-text">unftp_build_info{libunftp_version="0.27.1",version="v0.18.0"} 1
+</code></pre>
 <p>Doing this will also expose an unFTP service information page at the HTTP root path.</p>
 <p>Now that we've covered monitoring, you may want to configure <a href="/server/ftps">FTPS/TLS encryption</a> or set up <a href="/server/cloud-storage">cloud storage backends</a>.</p>
 
@@ -189,11 +204,11 @@ interface. This is done by specifying an HTTP bind address with the <code>--bind
             </div>
         </div>
     </div>
-    <script type="text/javascript" src="/assets/katex.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/mermaid.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/elasticlunr.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/prism.js?v=1796743454"></script>
-    <script type="text/javascript" src="/assets/doctave-app.js?v=1796743454"></script>
+    <script type="text/javascript" src="/assets/katex.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/mermaid.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/elasticlunr.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/prism.js?v=1797729227"></script>
+    <script type="text/javascript" src="/assets/doctave-app.js?v=1797729227"></script>
 
     
 </body>
