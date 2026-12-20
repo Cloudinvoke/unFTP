@@ -1,4 +1,5 @@
 use crate::app;
+#[path = "args/ldap.rs"]
 pub mod ldap;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use std::str::FromStr;

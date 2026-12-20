@@ -1,0 +1,34 @@
+.SH DESCRIPTION
+unFTP is an FTP and FTPS server with configurable storage, authentication,
+logging, notifications, and HTTP monitoring endpoints.
+It runs in the foreground; use a service manager to supervise it.
+.SH CONFIGURATION
+Command-line options override their corresponding environment variables.
+When neither is supplied, the documented default applies.
+There is no general server configuration file; individual options select
+files for authentication, user details, TLS, and logging.
+.PP
+The filesystem root defaults to the system temporary directory, which depends
+on the platform and process environment. Set --root-dir explicitly for
+persistent storage.
+.SH BUILD FEATURES
+The release manual covers all Unix build features. A particular binary may
+support only a subset; use unftp --help for its available options and
+unftp --version for its build features.
+.PP
+The auth-pam-service option and PAM authentication require auth_pam on Unix.
+The auth-json-path option and JSON authentication require auth_jsonfile.
+The auth-rest-* options and REST authentication require auth_rest.
+The auth-ldap-* options and LDAP authentication require auth_ldap;
+usr-ldap* account lookup options require usr_ldap.
+Reusing LDAP authentication settings for account lookup requires both features.
+The usr-http-url option requires usr_rest.
+.PP
+The sbe-gcs-* options and GCS storage require sbe_gcs.
+The sbe-opendal-azblob-* options and Azure Blob storage require sbe_azblob.
+The sbe-iso-* options and ISO storage require sbe_iso.
+The bind-address-tokio-console option requires tokio_console and a build
+with the tokio_unstable configuration enabled.
+.PP
+Optional SITE HASH and SITE MIME-TYPE commands require the site_hash and
+site_mime_type features respectively; they add no command-line options.

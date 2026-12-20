@@ -47,6 +47,42 @@ curl -L https://github.com/Cloudinvoke/unFTP/releases/download/v0.19.0/unftp_aar
   | sudo tee /usr/local/bin/unftp > /dev/null && sudo chmod +x /usr/local/bin/unftp
 ```
 
+### Unix manual page
+
+Releases that include a manual provide one `unftp.8` asset alongside the binaries.
+Download it from the same release as your binary. This architecture-independent
+page covers all Unix build features and identifies optional capabilities;
+`unftp --help` lists the options available in your particular build.
+
+Install the downloaded page on Linux or macOS:
+
+```sh
+sudo install -d /usr/local/share/man/man8
+sudo install -m 644 unftp.8 /usr/local/share/man/man8/unftp.8
+man 8 unftp
+```
+
+From a source checkout, generate and inspect the manual with:
+
+```sh
+make man
+man ./target/man/unftp.8
+make check-man  # requires mandoc
+sudo make install-man
+```
+
+Generation uses all Cargo features by default and needs the same native build
+prerequisites as an all-feature server build. For a custom build, pass the same
+feature selection, for example
+`make man MAN_FEATURES='--no-default-features --features auth_jsonfile'`.
+The comprehensive build-feature reference remains in custom manuals.
+`cargo install` installs the executable only, not the manual.
+
+Package maintainers can use the release asset directly, or stage a generated
+page with `make install-man PREFIX=/usr DESTDIR=/path/to/package-root`.
+`MANDIR` can override the manual directory. Generation and installation are
+separate so installing a page does not require running Cargo as root.
+
 ### To install using package repositories
 
 #### AUR

@@ -1,0 +1,39 @@
+.SH EXAMPLES
+Run an anonymous local test server using an existing directory:
+.PP
+.nf
+unftp --bind-address 127.0.0.1:2121 \e
+      --bind-address-http 127.0.0.1:8080 \e
+      --root-dir /srv/ftp
+.fi
+.PP
+Require authenticated FTPS using a JSON credentials file
+(requires auth_jsonfile):
+.PP
+.nf
+unftp --root-dir /srv/ftp \e
+      --auth-type json --auth-json-path /etc/unftp/users.json \e
+      --ftps-certs-file /etc/unftp/cert.pem \e
+      --ftps-key-file /etc/unftp/key.pem \e
+      --ftps-required-on-control-channel all \e
+      --ftps-required-on-data-channel all
+.fi
+.SH NETWORKING
+Passive FTP uses separate data connections in addition to the control
+connection. Allow the configured passive port range through firewalls and
+forward it when using NAT. Set --passive-host to an address or DNS name
+reachable by clients when the default connection address is unsuitable.
+.PP
+The HTTP monitoring listener defaults to 0.0.0.0:8080. Bind it to a suitable
+interface or restrict access with your deployment's network policy.
+.SH FILES
+File paths are supplied explicitly; the examples above are not built-in paths.
+The auth-json-path and usr-json-path options select authentication and account
+detail files. The ftps-certs-file and ftps-key-file options select the TLS
+certificate chain and private key. The ftps-trust-store option selects client
+certificate trust anchors. Restrict access to credentials and private keys
+to the server's operating-system account.
+.SH SEE ALSO
+Online documentation: https://unftp.rs/server/
+.PP
+Report issues: https://github.com/Cloudinvoke/unFTP/issues
