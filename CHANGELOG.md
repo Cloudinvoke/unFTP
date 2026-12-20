@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 2026-12-20 unftp v0.19.0
+
+- [#269](https://github.com/Cloudinvoke/unFTP/pull/269) Add LDAP authentication and account lookup, with independent directory configuration, StartTLS/LDAPS, and explicit connection reuse.
+- [#264](https://github.com/Cloudinvoke/unFTP/pull/264) Add optional `SITE HASH` and `SITE MIME-TYPE` commands through the `site_hash` and `site_mime_type` build features, disabled by default.
+- [#265](https://github.com/Cloudinvoke/unFTP/pull/265) Export unFTP and libunftp build versions through Prometheus.
+- [#267](https://github.com/Cloudinvoke/unFTP/pull/267) Use the shared REST account lookup provider while preserving existing account configuration and schema.
+- [#268](https://github.com/Cloudinvoke/unFTP/pull/268) Make HTTP account lookup optional through the `usr_rest` feature, enabled in standard builds.
+- [#272](https://github.com/Cloudinvoke/unFTP/pull/272) Reject explicit environment settings for unavailable build capabilities instead of silently ignoring them.
+- [#269](https://github.com/Cloudinvoke/unFTP/pull/269) Require Rust 1.95 or newer when building from source.
+- [#263](https://github.com/Cloudinvoke/unFTP/pull/263) Refresh server and logging dependencies; upgrade libunftp to 0.27.2 and the filesystem backend to 0.4.3.
+- Resolve Cargo warnings and avoid enabling unused OpenDAL adapter dependencies in default builds.
+
 ## 2026-12-08 unftp v0.18.0
 
 - [#261](https://github.com/Cloudinvoke/unFTP/pull/261) Configure active and passive FTP with `--active-passive-mode` or `UNFTP_ACTIVE_PASSIVE_MODE`. The default is `passive-only`.
