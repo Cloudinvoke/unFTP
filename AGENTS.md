@@ -75,6 +75,19 @@
   GitHub release notes. Exclude cleanup, routine dependency bumps, and library
   APIs or features that unFTP does not expose. Do not include changes already
   shipped in the previous unFTP release or introduced after the bundled version.
+- Include a "Compatibility changes and upgrade guidance" section in every
+  GitHub release. Clearly identify breaking or changed behavior, who is
+  affected, and the concrete action needed to upgrade. Cover configuration,
+  custom build features, FTP client behavior, and source-build requirements
+  where relevant; distinguish standard builds from custom builds.
+- Explain the reason for a minor version bump without implying that new
+  features alone require a breaking migration. If no migration is needed,
+  say so explicitly. Distinguish newly raised Rust requirements from
+  corrections to a stale documented minimum, and upstream Rust library API
+  changes from changes affecting users running the unFTP server.
+- Verify compatibility claims against the previous unFTP release and the
+  bundled upstream versions, and link associated merged PRs where available.
+  Do not leave upgrade guidance scattered only among feature and fix entries.
 - Keep this upstream libunftp detail out of `CHANGELOG.md`; it belongs only in
   the GitHub release notes. `CHANGELOG.md` may still record unFTP's libunftp
   dependency upgrade itself.
