@@ -131,6 +131,7 @@ rest_auth = ["auth_rest"]
 jsonfile_auth = ["auth_jsonfile"]
 
 [dev-dependencies]
+clap_mangen = { version = "0.3.0", features = ["env"] }
 tempfile = "3"
 
 [build-dependencies]

@@ -5,6 +5,10 @@ DOCKER_FILES=$(DOCKER_TEMPLATES:%.template=%)
 DOCKER_IMAGES=$(DOCKER_FILES:%.Dockerfile=%)
 DOCKER_DEFAULT=alpine
 DOCKER_NAMESPACE?=cloudinvoke
+PREFIX?=/usr/local
+MANDIR?=$(PREFIX)/share/man
+DESTDIR?=
+MAN_FEATURES?=--all-features
 
 .PHONY: help
 help: # Show available `make` commands
@@ -77,6 +81,21 @@ pr-prep: # Runs checks to ensure you're ready for a pull request
 	cargo doc  --workspace --all-features --no-deps
 	cargo build --verbose  --workspace --all --all-features
 	cargo build --examples --workspace --all-features
+	$(MAKE) check-man
+
+.PHONY: man
+man: # Generate target/man/unftp.8 (all features by default)
+	cargo run --locked --example manpage $(MAN_FEATURES) -- target/man/unftp.8
+
+.PHONY: check-man
+check-man: man # Validate and render the manual (requires mandoc)
+	mandoc -T lint -W warning target/man/unftp.8
+	mandoc -T ascii target/man/unftp.8 > target/man/unftp.txt
+
+.PHONY: install-man
+install-man: # Install the generated manual; run make man first
+	install -d "$(DESTDIR)$(MANDIR)/man8"
+	install -m 644 target/man/unftp.8 "$(DESTDIR)$(MANDIR)/man8/unftp.8"
 
 .PHONY: publish
 publish: # Publishes to crates.io
