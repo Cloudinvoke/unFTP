@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the real permissions, link count and symlink target in `STAT` replies on the filesystem back-end.
+
 ## 2026-12-20 unftp v0.19.0
 
 - [#269](https://github.com/Cloudinvoke/unFTP/pull/269) Add LDAP authentication and account lookup, with independent directory configuration, StartTLS/LDAPS, and explicit connection reuse.
