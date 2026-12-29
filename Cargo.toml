@@ -73,6 +73,7 @@ unftp-auth-rest = { version = "0.3.3", optional = true }
 # ldap3/Rustls do not require dynamically linked system LDAP or SASL libraries.
 unftp-auth-ldap = { version = "0.1.0", optional = true }
 rustls = "0.23.49"
+whichever = { version = "0.11.0", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 unftp-auth-pam = { version = "0.4.0", optional = true }
